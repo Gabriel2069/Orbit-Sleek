@@ -64,7 +64,7 @@ struct MacCleanApp: App {
                     Button(L10n.tr("检查更新…", "Check for Updates…", "Проверить обновления…")) {
                         SelfUpdateController.shared.checkForUpdates()
                     }
-                    .disabled(!SelfUpdateController.shared.canCheckForUpdates)
+                    .disabled(!SelfUpdateController.shared.canRequestManualCheck)
                 }
             }
             CommandGroup(replacing: .appSettings) {

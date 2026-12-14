@@ -139,7 +139,7 @@ struct SettingsPageView: View {
             Button(L10n.tr("检查更新", "Check for Updates", "Проверить обновления")) {
                 selfUpdater.checkForUpdates()
             }
-            .disabled(!selfUpdater.canCheckForUpdates || selfUpdater.isPreparingInstallation)
+            .disabled(!selfUpdater.canRequestManualCheck || selfUpdater.isPreparingInstallation)
         } else {
             switch updateState {
             case .idle:

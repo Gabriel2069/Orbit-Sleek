@@ -339,7 +339,7 @@ struct SleekScanHero: View {
     }
 
     private func artwork(scale: CGFloat) -> some View {
-        SleekOpticalArtwork(theme: theme, magnification: scale, illuminated: hovered || revealed)
+        SleekOpticalArtwork(theme: theme, magnification: scale, illuminated: hovered)
             .scaleEffect(reduceMotion ? 1 : (hovered ? 1.035 : (revealed ? 1 : 0.94)))
             .rotationEffect(.degrees(reduceMotion ? 0 : (hovered ? 1.5 : (revealed ? 0 : -4))))
             .offset(y: reduceMotion ? 0 : (hovered ? -5 : (revealed ? 0 : 10)))

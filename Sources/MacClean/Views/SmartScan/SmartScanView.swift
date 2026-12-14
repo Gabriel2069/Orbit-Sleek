@@ -122,7 +122,7 @@ struct SmartScanView: View {
                     actionTitle: L10n.tr("扫描", "Scan", "Сканировать"),
                     action: startScan
                 )
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 14) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 0), spacing: 14), count: 3), spacing: 14) {
                     overviewTile(symbol: "trash.circle", title: L10n.tr("清理", "Cleanup", "Очистка"), target: .systemJunk, detail: L10n.tr("系统垃圾与残留文件", "Junk and leftover files", "Мусор и остаточные файлы"))
                     overviewTile(symbol: "gauge.with.dots.needle.67percent", title: L10n.tr("加速", "Speed", "Ускорение"), target: .optimization, detail: L10n.tr("优化与系统维护", "Optimization and maintenance", "Оптимизация и обслуживание"))
                     overviewTile(symbol: "doc.richtext", title: L10n.tr("文件", "Files", "Файлы"), target: .spaceLens, detail: L10n.tr("大文件与旧文件", "Large and old files", "Большие и старые файлы"))

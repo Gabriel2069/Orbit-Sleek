@@ -26,6 +26,7 @@ final class SelfUpdateController: NSObject, SPUUpdaterDelegate {
     }
 
     var usesInAppUpdates: Bool { isConfigured && !isHomebrew }
+    var canRequestManualCheck: Bool { usesInAppUpdates && (!started || canCheckForUpdates) }
 
     @ObservationIgnored private let configuration: SelfUpdateConfiguration?
     @ObservationIgnored private var updater: SPUUpdater?
@@ -85,6 +86,7 @@ final class SelfUpdateController: NSObject, SPUUpdaterDelegate {
         ]
         do {
             try updater.start()
+            lastError = nil
             // The previous 24-hour default was inappropriate for frequent Orbit releases.
             // Sparkle owns the schedule; do not add another timer or a resident service.
             updater.updateCheckInterval = 900
