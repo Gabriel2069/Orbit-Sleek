@@ -48,11 +48,9 @@ final class MenuBarLauncherTests: XCTestCase {
     }
 
     func testBundleIdentifierIsTheConstant() {
-        // The Service Management identifier must equal the constant the
-        // build script writes into MacCleanMenu.app's Info.plist
-        // (`com.macclean.menu`). If these ever diverge, register() fails
-        // silently with `.notFound`. Catch the drift here.
-        XCTAssertEqual(MCConstants.menuBundleIdentifier, "com.macclean.menu")
+        // Keep the legacy helper identifier separate from Mac Sai, even though
+        // Sleek does not ship a resident helper in its DMG.
+        XCTAssertEqual(MCConstants.menuBundleIdentifier, "com.gabriel2069.orbit.sleek.menu")
     }
 
     // Regression coverage for issue #58 — "Crash On macOS 26.5.1".
@@ -128,8 +126,8 @@ final class MenuBarLauncherTests: XCTestCase {
         )
         let appSrc = try String(contentsOf: sourceURL("Sources/MacClean/App/MacCleanApp.swift"), encoding: .utf8)
         XCTAssertTrue(
-            appSrc.contains("startWatchingHelperTermination"),
-            "Main app must start the helper-termination watchdog at launch"
+            !appSrc.contains("startWatchingHelperTermination"),
+            "Sleek must not start the resident helper watchdog at launch"
         )
     }
 
