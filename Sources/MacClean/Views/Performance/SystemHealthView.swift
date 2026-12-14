@@ -1,0 +1,98 @@
+import SwiftUI
+import Foundation
+import MacCleanKit
+
+/// Finite system diagnostics. The view is retained by ContentView, so
+/// visibility participates in task identity and cancels work on navigation.
+struct SystemHealthView: View {
+    @Environment(\.moduleIsSelected) private var visible
+    @State private var collector = SystemStatsCollector()
+    @State private var snapshot: SystemStatsCollector.SystemStats?
+    @State private var sampledAt: Date?
+    @State private var thermalState: ProcessInfo.ThermalState = .nominal
+    @State private var request = 0
+    @State private var busy = false
+
+    private struct SampleKey: Equatable {
+        let visible: Bool
+        let request: Int
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(L10n.tr("系统状态", "System Health", "Состояние системы")).font(.title2.bold())
+                        if let sampledAt {
+                            Text(sampledAt.formatted(date: .omitted, time: .standard))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    Spacer()
+                    if busy { ProgressView().controlSize(.small) }
+                    Button { request &+= 1 } label: {
+                        Label(L10n.tr("刷新", "Refresh", "Обновить"), systemImage: "arrow.clockwise")
+                    }
+                    .disabled(busy)
+                }
+                if let s = snapshot {
+                    Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 12) {
+                        row("CPU", percent(s.cpuUsage))
+                        row("GPU", percent(s.gpuUsage))
+                        row(L10n.tr("内存", "Memory", "Память"), s.memoryUsed > 0 ? "\(bytes(s.memoryUsed)) / \(bytes(s.memoryTotal))" : unavailable)
+                        row("Swap", bytes(s.swapUsed))
+                        row(L10n.tr("可用空间", "Free storage", "Свободное место"), s.diskTotal > 0 ? "\(bytes(s.diskFree)) / \(bytes(s.diskTotal))" : unavailable)
+                        row(L10n.tr("电池", "Battery", "Батарея"), percent(s.batteryLevel))
+                        row(L10n.tr("电池健康", "Battery health", "Здоровье батареи"), percent(s.batteryHealth))
+                        row(L10n.tr("电池循环次数", "Battery cycles", "Циклы батареи"), s.batteryCycleCount.map { String($0) } ?? unavailable)
+                        row(L10n.tr("电池温度", "Battery temperature", "Температура батареи"), s.batteryTemperature.map { String(format: "%.1f °C", $0) } ?? unavailable)
+                        row(L10n.tr("温度状态", "Thermal state", "Тепловое состояние"), thermalDescription)
+                    }
+                } else if !busy {
+                    Text(unavailable).foregroundStyle(.secondary)
+                }
+                Text(L10n.tr("按需采样，不进行持续监控。", "On-demand sampling; no continuous monitoring.", "Выборка по запросу, без постоянного мониторинга."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .padding(24)
+        }
+        .task(id: SampleKey(visible: visible, request: request)) {
+            guard visible else { busy = false; return }
+            busy = true
+            // Prime CPU tick counters; the second sample represents the interval.
+            _ = await collector.collect()
+            do { try await Task.sleep(for: .milliseconds(800)) }
+            catch { return }
+            guard !Task.isCancelled else { return }
+            let value = await collector.collect()
+            guard !Task.isCancelled else { return }
+            snapshot = value
+            thermalState = ProcessInfo.processInfo.thermalState
+            sampledAt = Date()
+            busy = false
+        }
+    }
+
+    private func row(_ label: String, _ value: String) -> some View {
+        GridRow {
+            Text(label).foregroundStyle(.secondary)
+            Text(value).monospacedDigit()
+        }
+    }
+    private var unavailable: String { L10n.tr("不可用", "Unavailable", "Недоступно") }
+    private func percent(_ fraction: Double?) -> String {
+        guard let fraction, fraction.isFinite, (0...1).contains(fraction) else { return unavailable }
+        return fraction.formatted(.percent.precision(.fractionLength(0)))
+    }
+    private func bytes(_ value: UInt64) -> String { FileSizeFormatter.format(value) }
+    private var thermalDescription: String {
+        switch thermalState {
+        case .nominal: L10n.tr("正常", "Nominal", "Норма")
+        case .fair: L10n.tr("轻度升高", "Fair", "Умеренно")
+        case .serious: L10n.tr("高", "Serious", "Высокое")
+        case .critical: L10n.tr("严重", "Critical", "Критическое")
+        @unknown default: unavailable
+        }
+    }
+}
