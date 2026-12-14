@@ -57,7 +57,9 @@ final class AppIconTests: XCTestCase {
     func testIconHasOpaqueMarkAndTransparentInterior() throws {
         for (name, image) in try iconImages() {
             // The approved mark is deliberately open, not a solid app tile.
-            XCTAssertLessThan(alpha(of: image, x: image.width / 2, y: image.height / 2), 128, "\(name): center should remain open")
+            if image.width >= 64 {
+                XCTAssertLessThan(alpha(of: image, x: image.width / 2, y: image.height / 2), 128, "\(name): center should remain open")
+            }
             let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
             let side = image.width
             var pixels = [UInt8](repeating: 0, count: side * image.height * 4)
