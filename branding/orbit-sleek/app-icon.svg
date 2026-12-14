@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<g transform="translate(143 143) scale(7.38)">
-  <g fill="none" stroke="#6688B8" stroke-linecap="round" stroke-linejoin="round" stroke-width="8.5">
-    <path d="M59 25 H27 Q18 25 18 34 V46 M23 75 Q25 79 31 79 H73 Q82 79 82 70 V57"/>
-    <path d="M50 79 V90 M36 90 H64"/>
-    <path d="M10 54 C4 61 6 65 16 65 C37 65 71 51 89 37"/>
-  </g>
-  <path fill="#6688B8" d="M81 7 C83 14.5 86.5 18 94 20 C86.5 22 83 25.5 81 33 C79 25.5 75.5 22 68 20 C75.5 18 79 14.5 81 7 Z"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100"><title>Orbit Sleek · app icon</title><g transform="translate(12 12) scale(.76)"><defs><linearGradient id="mg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#A8D1FF"/><stop offset="1" stop-color="#3D63A6"/></linearGradient><mask id="mmask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><g fill="none" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path d="M13 56 V31 Q13 17 27 17 H55 M87 40 V57 Q87 71 73 71 H27 M50 71 V87 M37 87 H63"/></g><path fill="white" d="M78 4 C80.21 12.45 82.55 14.79 91 17 C82.55 19.21 80.21 21.55 78 30 C75.79 21.55 73.45 19.21 65 17 C73.45 14.79 75.79 12.45 78 4Z"/></mask></defs><rect width="100" height="100" fill="url(#mg)" mask="url(#mmask)"/></g></svg>
