@@ -22,3 +22,11 @@ Baseline: afc252e8d7eaf641d3ae9bc65e5b7660e8603ee2 (Mac Sai fork). Preserve upst
 3. On-demand system health snapshot added to Optimization; shared collector moved into MacCleanKit. Battery health/cycles remain unavailable in the existing collector; implement and validate sensor support separately. Audit scanner coverage against Mole/PureMac; implement missing rules independently unless license compatibility is verified. No code imported from other projects yet.
 4. Verify file identity, permissions, symlink handling, quarantine/trash/restore behavior and destructive operation confirmation in fixtures; no deletion test on personal data. Validate real functional parity against CleanMyMac excluding malware and resident monitoring.
 5. Build visual identity only after functional gate. No release or DMG authorized by this change.
+
+## Second engineering pass
+- Battery health uses only comparable raw capacity values and rejects implausible readings; cycle count is optional and validated. Apple Silicon runtime verification pending.
+- Added aged, opt-in package/editor cache targets. No other repositories' source copied.
+- Backups, document versions, Xcode artifacts, language resources, installers, incomplete downloads, mail attachments and Trash require opt-in at category level. Audit UI selection paths before release.
+- Permanent cleanup rechecks item/parent identity immediately before removal, including after size traversal. This reduces but does not eliminate path API races.
+- Block inherited Sparkle installation and automatic update checks; Settings links only to the fork's release page. Remaining identity/packaging/network surface must be isolated before distribution.
+- Added policy regression tests; not yet executed on macOS.

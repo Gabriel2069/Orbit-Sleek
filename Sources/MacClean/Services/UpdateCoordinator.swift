@@ -28,7 +28,7 @@ final class UpdateCoordinator {
 
     /// Default ON: absent key reads as enabled.
     private var automaticChecksEnabled: Bool {
-        defaults.object(forKey: Key.autoCheck) == nil ? true : defaults.bool(forKey: Key.autoCheck)
+        false // disabled until a Sleek-owned release channel is configured
     }
 
     private var lastCheck: Date? {

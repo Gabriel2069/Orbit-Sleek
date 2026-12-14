@@ -54,6 +54,26 @@ public enum HardwareSensorNormalizer {
         return nil
     }
 
+    /// Health is estimated from comparable raw capacity values (mAh).
+    /// Never divide a percentage by design capacity; unsupported data stays nil.
+    public static func batteryHealthFraction(from properties: [String: Any]) -> Double? {
+        guard let current = (properties["AppleRawMaxCapacity"] as? NSNumber)?.doubleValue,
+              let design = (properties["DesignCapacity"] as? NSNumber)?.doubleValue,
+              current.isFinite, design.isFinite, current > 0, design > 0,
+              current >= 100, design >= 100 else { return nil }
+        let ratio = current / design
+        guard ratio > 0, ratio <= 1.20 else { return nil }
+        return min(ratio, 1)
+    }
+
+    public static func batteryCycles(from properties: [String: Any]) -> Int? {
+        guard let number = properties["CycleCount"] as? NSNumber else { return nil }
+        let value = number.doubleValue
+        guard value.isFinite, value >= 0, value <= 100_000,
+              value.rounded(.towardZero) == value else { return nil }
+        return Int(value)
+    }
+
     /// Returns the highest finite GPU utilization as a fraction in `0...1`.
     public static func gpuUsageFraction(from samples: [[String: NSNumber]]) -> Double? {
         var maximumPercent: Double?

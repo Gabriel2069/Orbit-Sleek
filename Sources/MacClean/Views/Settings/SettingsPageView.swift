@@ -79,56 +79,18 @@ struct SettingsPageView: View {
 
     private var headerSection: some View {
         Section {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(MCConstants.appName)
-                        .font(.title2.weight(.semibold))
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("Orbit Sleek").font(.title2.weight(.semibold))
                     Text(L10n.tr("版本", "Version", "Версия") + " " + selfUpdater.installedVersion)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                updateControl
+                Link(L10n.tr("查看发布页", "View Releases", "Открыть страницу релизов"),
+                     destination: URL(string: "https://github.com/Gabriel2069/Orbit-Sleek/releases")!)
             }
-            if !selfUpdater.usesInAppUpdates, case .available(let version, let url) = updateState {
-                updateAvailableRow(version: version, url: url)
-            }
-            if selfUpdater.usesInAppUpdates {
-                Toggle(L10n.tr("自动检查更新", "Automatically check for updates", "Автоматически проверять обновления"),
-                       isOn: Binding(get: { selfUpdater.automaticChecks }, set: { selfUpdater.setAutomaticChecks($0) }))
-                Toggle(L10n.tr("自动下载并安装更新", "Automatically download and install updates", "Автоматически загружать и устанавливать обновления"),
-                       isOn: Binding(get: { selfUpdater.automaticDownloads }, set: { selfUpdater.setAutomaticDownloads($0) }))
-                    .disabled(!selfUpdater.automaticChecks)
-                Text(L10n.tr("更新会在退出时安装，也可以选择立即重启应用。", "Updates install when you quit, or you can choose to restart the app now.", "Обновления устанавливаются при выходе. Можно также выбрать немедленный перезапуск приложения."))
-                    .font(.caption).foregroundStyle(.secondary)
-                if let channel = Bundle.main.object(forInfoDictionaryKey: "MacSaiUpdateChannelName") as? String {
-                    Text(L10n.tr("更新频道：", "Update channel: ", "Канал обновлений: ") + channel)
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                if let message = selfUpdater.lastError {
-                    Text(message).font(.caption).foregroundStyle(.secondary)
-                }
-                if selfUpdater.canRetryInstallation {
-                    Button(L10n.tr("重试安装", "Retry Installation", "Повторить установку")) {
-                        selfUpdater.retryInstallation()
-                    }
-                }
-            } else {
-                Toggle(L10n.tr("自动检查更新", "Automatically check for updates", "Автоматически проверять обновления"),
-                       isOn: $automaticUpdateChecks)
-                if !selfUpdater.isHomebrew {
-                    Text(L10n.tr("此版本尚未配置应用内安装。", "In-app installation is not configured in this build.", "В этой сборке установка обновлений внутри приложения ещё не настроена."))
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            if let checked = selfUpdater.lastCheckDate, selfUpdater.usesInAppUpdates {
-                Text(L10n.tr("上次检查：", "Last checked: ", "Последняя проверка: ") + checked.formatted())
-                    .font(.caption).foregroundStyle(.secondary)
-            } else if lastUpdateCheckTimestamp > 0 {
-                Text(L10n.tr("上次检查：", "Last checked: ", "Последняя проверка: ") + lastCheckedDescription)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Text(L10n.tr("此版本尚未配置应用内安装。", "In-app installation is not configured in this build.", "В этой сборке установка обновлений внутри приложения ещё не настроена."))
+                .font(.caption).foregroundStyle(.secondary)
         }
     }
 

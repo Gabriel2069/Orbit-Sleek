@@ -247,6 +247,8 @@ public enum ScanCategory: String, CaseIterable, Identifiable, Sendable {
     public var autoSelect: Bool {
         switch self {
         case .unusedDiskImages, .largeFiles, .oldFiles, .duplicates, .projectJunk,
+             .documentVersions, .iosDeviceBackups, .xcodeJunk, .languageFiles,
+             .oldUpdates, .brokenDownloads, .incompleteDownloads, .mailAttachments, .trashBins,
              .universalBinaries, .appLeftovers, .deletedUsers,
              .packageManagerCaches, .ideCaches, .aiToolCaches, .clipboardArchives, .possibleThreats:
             // possibleThreats: matches that need the user's judgement (a

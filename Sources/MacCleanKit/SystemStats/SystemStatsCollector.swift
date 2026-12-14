@@ -208,6 +208,7 @@ public actor SystemStatsCollector {
 
     private func getBatteryInfo() -> BatteryInfo {
         let sensorTemperature = getBatterySensorTemperature()
+        let details = getBatteryDetails()
         guard let snapshot = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
               let sources = IOPSCopyPowerSourcesList(snapshot)?.takeRetainedValue() as? [Any],
               let source = sources.first,
@@ -215,9 +216,9 @@ public actor SystemStatsCollector {
         else {
             return BatteryInfo(
                 level: nil,
-                health: nil,
+                health: details.health,
                 isCharging: false,
-                cycleCount: nil,
+                cycleCount: details.cycles,
                 temperature: sensorTemperature
             )
         }
@@ -228,15 +229,38 @@ public actor SystemStatsCollector {
 
         let level = maxCapacity > 0 ? Double(currentCapacity) / Double(maxCapacity) : nil
 
-        // Design capacity and cycle count require IOKit SMC access
-        // For now, use the basic power source info
+        // Registry readings are optional; missing or incompatible units stay nil.
         return BatteryInfo(
             level: level,
-            health: nil,
+            health: details.health,
             isCharging: isCharging,
-            cycleCount: nil,
+            cycleCount: details.cycles,
             temperature: sensorTemperature
         )
+    }
+
+    private func getBatteryDetails() -> (health: Double?, cycles: Int?) {
+        var health: Double?
+        var cycles: Int?
+        for serviceClass in HardwareSensorNormalizer.batteryTemperatureServiceClasses {
+            guard let matching = IOServiceMatching(serviceClass) else { continue }
+            var iterator: io_iterator_t = 0
+            guard IOServiceGetMatchingServices(kIOMainPortDefault, matching, &iterator) == KERN_SUCCESS else { continue }
+            defer { IOObjectRelease(iterator) }
+            while case let service = IOIteratorNext(iterator), service != 0 {
+                defer { IOObjectRelease(service) }
+                var properties: [String: Any] = [:]
+                for key in ["AppleRawMaxCapacity", "DesignCapacity", "CycleCount"] {
+                    properties[key] = IORegistryEntryCreateCFProperty(
+                        service, key as CFString, kCFAllocatorDefault, 0
+                    )?.takeRetainedValue()
+                }
+                health = health ?? HardwareSensorNormalizer.batteryHealthFraction(from: properties)
+                cycles = cycles ?? HardwareSensorNormalizer.batteryCycles(from: properties)
+                if health != nil && cycles != nil { return (health, cycles) }
+            }
+        }
+        return (health, cycles)
     }
 
     private func getBatterySensorTemperature() -> Double? {

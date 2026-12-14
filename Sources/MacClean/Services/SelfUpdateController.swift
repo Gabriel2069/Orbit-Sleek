@@ -48,7 +48,9 @@ final class SelfUpdateController: NSObject, SPUUpdaterDelegate {
         })
 
     private override init() {
-        configuration = SelfUpdateConfiguration(infoDictionary: Bundle.main.infoDictionary ?? [:])
+        // No signed Sleek release channel has been provisioned. An inherited
+        // Mac Sai Sparkle feed must never install over this fork.
+        configuration = nil
         isConfigured = configuration != nil
         isHomebrew = UpdateChecker.isHomebrewInstall()
         super.init()

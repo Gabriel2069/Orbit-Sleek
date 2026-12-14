@@ -28,6 +28,16 @@ public struct PackageManagerCachesCategory: JunkCategory {
             MCConstants.pnpmCache,
             MCConstants.pnpmXDGCache,
         ].map { ScanTarget(path: $0, recursive: true) }
+        + [
+            // Narrow, rebuildable cache roots only; not SDKs, credentials,
+            // installed packages or project data.
+            MCConstants.home.appending(path: ".cache/pip"),
+            MCConstants.home.appending(path: ".cache/yarn"),
+            MCConstants.home.appending(path: ".m2/repository/.cache"),
+            MCConstants.home.appending(path: ".cache/go-build"),
+            MCConstants.home.appending(path: ".cache/pre-commit"),
+            MCConstants.home.appending(path: ".cache/ruff"),
+        ].map { ScanTarget(path: $0, recursive: true, minAge: 7 * 24 * 3600) }
     }
 
     public var pnpmStoreRoots: [URL] { MCConstants.pnpmStoreRoots }
@@ -41,6 +51,9 @@ public struct IDECachesCategory: JunkCategory {
     public var targets: [ScanTarget] {
         (MCConstants.antigravityCaches + MCConstants.cursorCaches)
             .map { ScanTarget(path: $0, recursive: true) }
+        + ["Code", "Code - Insiders", "VSCodium", "Windsurf"]
+            .flatMap { MCConstants.electronEditorCaches($0) }
+            .map { ScanTarget(path: $0, recursive: true, minAge: 7 * 24 * 3600) }
     }
 }
 

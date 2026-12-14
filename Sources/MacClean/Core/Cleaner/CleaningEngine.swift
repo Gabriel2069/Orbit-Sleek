@@ -356,8 +356,10 @@ public actor CleaningEngine {
         for item in chunk {
             if Task.isCancelled { break }
 
+            let originalIdentity: TrashItemIdentity?
             do {
                 try safetyGuard.validatePath(item.url)
+                originalIdentity = mode == .permanent ? try readIdentity(item.url) : nil
             } catch {
                 skippedCount += 1
                 errors.append(CleanError(
@@ -391,6 +393,13 @@ public actor CleaningEngine {
 
             case .permanent:
                 do {
+                    // Revalidate after potentially expensive recursive size
+                    // calculation; refuse a replaced item or redirected parent.
+                    guard !Task.isCancelled else { return }
+                    try safetyGuard.validatePath(item.url)
+                    guard let originalIdentity, try readIdentity(item.url) == originalIdentity else {
+                        throw CocoaError(.fileWriteNoPermission)
+                    }
                     try FileManager.default.removeItem(at: item.url)
                     removedCount += 1
                     freedBytes += realSize
