@@ -15,10 +15,11 @@ struct OptimizationView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
+                SleekModuleEmblem(symbol: "gauge.with.dots.needle.67percent")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.tr("优化", "Optimization", "Оптимизация"))
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(L10n.tr("查看占用 CPU 和内存的应用并强制退出", "See CPU and memory hogs and force-quit them", "Смотрите приложения с высокой нагрузкой и завершайте их"))
                         .font(.system(size: 12))
@@ -36,8 +37,10 @@ struct OptimizationView: View {
                 }
                 .help(L10n.tr("重新扫描启动项", "Rescan startup items", "Повторно проверить объекты автозапуска"))
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+            .padding(14)
+            .background(OrbitGlassSurface(radius: 19))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
 
             Picker(L10n.tr("分区", "Section", "Раздел"), selection: $selectedTab) {
                 Text(L10n.tr("占用资源", "Resource Hogs", "Нагрузка")).tag(0)
@@ -83,9 +86,9 @@ struct OptimizationView: View {
             }
             .background {
                 if removeBackgroundColors { Color.clear }
-                else { Rectangle().fill(.ultraThinMaterial) }
+                else { OrbitGlassSurface(radius: 19) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
         }

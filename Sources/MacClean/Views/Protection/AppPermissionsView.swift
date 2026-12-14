@@ -14,10 +14,11 @@ struct AppPermissionsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
+                SleekModuleEmblem(symbol: "lock.shield")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.tr("权限总览", "Permissions", "Обзор разрешений"))
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(L10n.tr(
                         "按应用查看持有哪些隐私权限。这是只读列表——按钮会打开系统设置。本应用无法关闭权限。",
@@ -36,8 +37,10 @@ struct AppPermissionsView: View {
                 .disabled(isLoading)
                 .help(L10n.tr("重新读取权限列表", "Reload the permission list", "Заново прочитать список разрешений"))
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+            .padding(14)
+            .background(OrbitGlassSurface(radius: 19))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
 
             Group {
                 if isLoading {
@@ -57,9 +60,9 @@ struct AppPermissionsView: View {
             }
             .background {
                 if removeBackgroundColors { Color.clear }
-                else { Rectangle().fill(.ultraThinMaterial) }
+                else { OrbitGlassSurface(radius: 19) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
         }

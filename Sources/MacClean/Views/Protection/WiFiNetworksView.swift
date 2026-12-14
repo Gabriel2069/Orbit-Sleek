@@ -13,10 +13,11 @@ struct WiFiNetworksView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
+                SleekModuleEmblem(symbol: "wifi")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.tr("已保存的 Wi-Fi", "Saved Wi-Fi", "Сохранённые сети Wi-Fi"))
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(L10n.tr(
                         "移除不再使用的已保存网络，减少被追踪的可能。需要管理员权限。",
@@ -42,8 +43,10 @@ struct WiFiNetworksView: View {
                 .tint(.red)
                 .disabled(selected.isEmpty || isLoading || isForgetting)
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+            .padding(14)
+            .background(OrbitGlassSurface(radius: 19))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
 
             Group {
                 if isLoading {
@@ -108,9 +111,9 @@ struct WiFiNetworksView: View {
             }
             .background {
                 if removeBackgroundColors { Color.clear }
-                else { Rectangle().fill(.ultraThinMaterial) }
+                else { OrbitGlassSurface(radius: 19) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
         }

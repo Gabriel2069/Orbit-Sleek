@@ -16,10 +16,11 @@ struct UpdaterView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
+                SleekModuleEmblem(symbol: "arrow.triangle.2.circlepath")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.tr("应用更新", "Updater", "Обновления"))
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(L10n.tr("检查可用的应用更新", "Check for available app updates", "Проверка доступных обновлений приложений"))
                         .font(.system(size: 12))
@@ -36,8 +37,10 @@ struct UpdaterView: View {
                     ))
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+            .padding(14)
+            .background(OrbitGlassSurface(radius: 19))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
 
             if isChecking {
                 Spacer()
@@ -87,9 +90,9 @@ struct UpdaterView: View {
                 .listStyle(.inset)
                 .background {
                     if removeBackgroundColors { Color.clear }
-                    else { Rectangle().fill(.ultraThinMaterial) }
+                    else { OrbitGlassSurface(radius: 19) }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
                 .padding(.horizontal, 20)
                 .padding(.bottom, 20)
             } else {

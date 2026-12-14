@@ -14,10 +14,11 @@ struct ExtensionsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
+                SleekModuleEmblem(symbol: "puzzlepiece.extension")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.tr("扩展", "Extensions", "Расширения"))
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(L10n.tr(
                         "查看第三方偏好设置面板、Internet 插件和 Safari 扩展。用户安装的面板和插件可移到废纸篓。",
@@ -36,8 +37,10 @@ struct ExtensionsView: View {
                 .disabled(isLoading || isRemoving)
                 .help(L10n.tr("重新读取扩展列表", "Reload the extension list", "Заново прочитать список расширений"))
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+            .padding(14)
+            .background(OrbitGlassSurface(radius: 19))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
 
             Group {
                 if isLoading {
@@ -60,9 +63,9 @@ struct ExtensionsView: View {
             }
             .background {
                 if removeBackgroundColors { Color.clear }
-                else { Rectangle().fill(.ultraThinMaterial) }
+                else { OrbitGlassSurface(radius: 19) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
         }

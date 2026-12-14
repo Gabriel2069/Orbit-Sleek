@@ -16,10 +16,11 @@ struct MaintenanceView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
+                SleekModuleEmblem(symbol: "wrench.and.screwdriver")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.tr("维护", "Maintenance", "Обслуживание"))
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(L10n.tr("运行系统维护任务，让 Mac 保持健康", "Run system maintenance tasks to keep your Mac healthy", "Выполняйте задачи обслуживания, чтобы поддерживать Mac в хорошем состоянии"))
                         .font(.system(size: 12))
@@ -36,8 +37,10 @@ struct MaintenanceView: View {
                         size: CGSize(width: 120, height: 34)
                     ))
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+            .padding(14)
+            .background(OrbitGlassSurface(radius: 19))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
 
             DirectionalScrollView {
                 LazyVStack(spacing: 6) {
@@ -128,8 +131,7 @@ struct MaintenanceView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(.primary.opacity(0.07))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .background(OrbitGlassSurface(radius: 15))
     }
 
     @ViewBuilder

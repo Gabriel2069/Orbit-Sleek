@@ -11,10 +11,11 @@ struct CleanHistoryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
+                SleekModuleEmblem(symbol: "arrow.uturn.backward.circle")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.tr("清理历史", "Clean History", "История очистки"))
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 22, weight: .semibold))
                     Text(L10n.tr(
                         "把最近一次清理整批恢复到原位置。已清空废纸篓或原路径已有文件的项会被跳过。",
                         "Put a whole clean back in one click. Items already emptied from the Trash, or with a new file at their original place, are skipped.",
@@ -36,8 +37,10 @@ struct CleanHistoryView: View {
                     Label(L10n.tr("刷新", "Refresh", "Обновить"), systemImage: "arrow.clockwise")
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+            .padding(14)
+            .background(OrbitGlassSurface(radius: 19))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
 
             Group {
                 if sessions.isEmpty {
@@ -77,9 +80,9 @@ struct CleanHistoryView: View {
             }
             .background {
                 if removeBackgroundColors { Color.clear }
-                else { Rectangle().fill(.ultraThinMaterial) }
+                else { OrbitGlassSurface(radius: 19) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
         }

@@ -13,10 +13,11 @@ struct BrowserExtensionsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
+                SleekModuleEmblem(symbol: "puzzlepiece")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.tr("浏览器扩展", "Browser Extensions", "Расширения браузеров"))
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 22, weight: .semibold))
                     Text(BrowserExtensionsStrings.subtitle)
                         .font(.system(size: 12))
                         .foregroundStyle(.primary.opacity(0.6))
@@ -29,8 +30,10 @@ struct BrowserExtensionsView: View {
                 }
                 .disabled(isLoading || isWorking)
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+            .padding(14)
+            .background(OrbitGlassSurface(radius: 19))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
 
             if !isLoading && !scan.safariListed {
                 Label(BrowserExtensionsStrings.safariUnavailable, systemImage: "exclamationmark.triangle")
@@ -69,9 +72,9 @@ struct BrowserExtensionsView: View {
             }
             .background {
                 if removeBackgroundColors { Color.clear }
-                else { Rectangle().fill(.ultraThinMaterial) }
+                else { OrbitGlassSurface(radius: 19) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
         }

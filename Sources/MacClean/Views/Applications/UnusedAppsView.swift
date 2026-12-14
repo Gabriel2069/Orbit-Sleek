@@ -14,10 +14,11 @@ struct UnusedAppsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
+                SleekModuleEmblem(symbol: "app.badge.checkmark")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.tr("未使用的应用", "Unused Apps", "Неиспользуемые приложения"))
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 22, weight: .semibold))
                     Text(L10n.tr(
                         "按上次打开时间列出应用，并按占用空间排序。一键转到卸载器。",
                         "Apps you have not opened recently, sorted by how much space they use. One click hands them to the Uninstaller.",
@@ -33,7 +34,7 @@ struct UnusedAppsView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 260)
+                .frame(minWidth: 145, idealWidth: 210, maxWidth: 260)
                 Button {
                     Task { await reload() }
                 } label: {
@@ -41,8 +42,10 @@ struct UnusedAppsView: View {
                 }
                 .disabled(isLoading)
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+            .padding(14)
+            .background(OrbitGlassSurface(radius: 19))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
 
             Group {
                 if isLoading {
@@ -117,9 +120,9 @@ struct UnusedAppsView: View {
             }
             .background {
                 if removeBackgroundColors { Color.clear }
-                else { Rectangle().fill(.ultraThinMaterial) }
+                else { OrbitGlassSurface(radius: 19) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
         }

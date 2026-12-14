@@ -74,10 +74,11 @@ struct UninstallerView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
+                SleekModuleEmblem(symbol: "xmark.app")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.tr("卸载器", "Uninstaller", "Удаление приложений"))
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 22, weight: .semibold))
                         .foregroundStyle(.primary)
                     Text(L10n.tr("彻底移除应用及其残留文件", "Completely remove apps and their leftover files", "Полностью удаляйте приложения и оставшиеся после них файлы"))
                         .font(.system(size: 12))
@@ -85,8 +86,10 @@ struct UninstallerView: View {
                 }
                 Spacer()
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
+            .padding(14)
+            .background(OrbitGlassSurface(radius: 19))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
 
             if isLoading {
                 Spacer()
@@ -119,9 +122,9 @@ struct UninstallerView: View {
                 splitPanes
                 .background {
                     if removeBackgroundColors { Color.clear }
-                    else { Rectangle().fill(.ultraThinMaterial) }
+                    else { OrbitGlassSurface(radius: 19) }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
                 .padding(.horizontal, 20)
                 .padding(.bottom, 20)
             }
@@ -235,8 +238,10 @@ struct UninstallerView: View {
                 }
                 .buttonStyle(.plain)
                 .padding(.vertical, 2)
-                .background(selectedApp?.id == app.id ? Color.accentColor.opacity(0.15) : .clear)
-                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .background {
+                    if selectedApp?.id == app.id { OrbitGlassSurface(radius: 10, selected: true) }
+                }
+                .modifier(OrbitHoverFeedback(radius: 10, pressed: false))
             }
         }
         .listStyle(.sidebar)
