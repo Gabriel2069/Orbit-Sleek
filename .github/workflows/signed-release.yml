@@ -60,6 +60,10 @@ jobs:
           python3 scripts/test-update-feed.py
       - name: Build Apple Silicon DMG with embedded public key
         run: BUILD_ARCHS="--arch arm64" bash scripts/build-dmg.sh
+      - name: Verify mounted DMG and executable updater configuration
+        run: |
+          version=$(tr -d '[:space:]' < VERSION)
+          bash scripts/verify-packaged-updater.sh ".build/OrbitSleek-$version.dmg" "$version"
       - name: Prepare release assets
         run: |
           set -euo pipefail

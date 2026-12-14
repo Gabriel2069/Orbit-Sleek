@@ -108,7 +108,7 @@ struct SettingsPageView: View {
                     }
                 }
                 if let message = selfUpdater.lastError {
-                    Text(message).font(.caption).foregroundStyle(.secondary)
+                    Text(message).font(.caption).foregroundStyle(.orange).textSelection(.enabled)
                 }
                 if selfUpdater.automaticChecks {
                     Text(L10n.tr("启动时和运行期间检查更新。下载后的更新可在退出时安装。", "Checks on launch and periodically while open. Downloaded updates can install when you quit.", "Проверка при запуске и во время работы. Загруженные обновления могут установиться при выходе."))
@@ -122,8 +122,22 @@ struct SettingsPageView: View {
                 if case .available(let version, let url) = updateState {
                     updateAvailableRow(version: version, url: url)
                 }
-                Text(L10n.tr("此版本尚未配置应用内安装。", "In-app installation is not configured in this build.", "В этой сборке установка обновлений внутри приложения ещё не настроена."))
-                    .font(.caption).foregroundStyle(.secondary)
+                Text(L10n.tr("此版本没有经过验证的应用内更新配置，需要手动安装。", "Manual installation only: this build has no verified in-app update configuration.", "Только ручная установка: в сборке нет проверенной конфигурации обновления."))
+                    .font(.caption).foregroundStyle(.orange)
+            }
+            if let problem = selfUpdater.installationLocationProblem {
+                Text(problem).font(.caption).foregroundStyle(.orange)
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+                } label: {
+                    Label(L10n.tr("在访达中显示", "Show in Finder", "Показать в Finder"), systemImage: "folder")
+                }
+            }
+            Button {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(selfUpdater.diagnostics, forType: .string)
+            } label: {
+                Label(L10n.tr("复制更新诊断", "Copy update diagnostics", "Копировать диагностику обновления"), systemImage: "doc.on.doc")
             }
         }
     }
@@ -188,7 +202,7 @@ struct SettingsPageView: View {
             HStack {
                 Text(L10n.tr("发现版本 \(version)。", "Version \(version) is available.", "Доступна версия \(version)."))
                 Spacer()
-                Button(L10n.tr("查看发布页", "View Release", "Открыть страницу релиза")) { NSWorkspace.shared.open(url) }
+                Button(L10n.tr("手动安装", "Manual installation", "Ручная установка")) { NSWorkspace.shared.open(url) }
                     .buttonStyle(.borderedProminent)
             }
         }

@@ -41,6 +41,7 @@ struct ContentView: View {
                 if let item = appState.selectedSidebarItem {
                     GradientBackgroundView(theme: item.theme)
                         .ignoresSafeArea()
+                        .allowsHitTesting(false)
                 }
 
                 VStack(spacing: 8) {
@@ -77,23 +78,7 @@ struct ContentView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                // Centered title, drawn as plain content in the title bar
-                // region. Not a ToolbarItem: macOS 26 wraps toolbar items in
-                // a Liquid Glass capsule we don't want, and the unified
-                // toolbar pins its own title to the leading edge (system
-                // title hidden via TitleBarConfigurator; the window keeps
-                // its real title for Mission Control/VoiceOver).
-                VStack {
-                    Text(MCConstants.appName)
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.primary.opacity(0.92))
-                        .padding(.top, 16)
-                    Spacer()
-                }
-                .ignoresSafeArea(edges: .top)
-                .allowsHitTesting(false)
             }
-            .toolbarBackground(.hidden, for: .windowToolbar)
             .environment(\.layoutDirection, contentDirection)
         }
         .tint(OrbitPalette.accent(scheme))
@@ -106,13 +91,7 @@ struct ContentView: View {
                 .environment(\.layoutDirection, contentDirection)
             }
         }
-        .background(TitleBarConfigurator())
-        // Empty: the system-drawn title pins to the leading edge and on
-        // macOS 26 ignores titleVisibility re-asserts while SwiftUI owns a
-        // non-empty title. The visible (centered) title is drawn by the
-        // detail-pane overlay; the real NSWindow.title is set by
-        // TitleBarConfigurator so Mission Control/VoiceOver keep the name.
-        .navigationTitle("")
+        .navigationTitle(MCConstants.appName)
         // Mark the current selection visited (runs initially too) so its view
         // is created on first visit and then retained.
         .onChange(of: appState.selectedSidebarItem, initial: true) { _, newValue in
@@ -144,7 +123,7 @@ struct ContentView: View {
                     updateCoordinator.performPrimaryAction()
                 }
             case .openRelease:
-                Button(L10n.tr("下载", "Download", "Загрузить")) {
+                Button(L10n.tr("手动安装", "Manual installation", "Ручная установка")) {
                     updateCoordinator.performPrimaryAction()
                 }
             }
@@ -163,43 +142,9 @@ struct ContentView: View {
                     "Доступна версия Orbit Sleek \(pending.version). Обновите через Homebrew:\n\(cmd)"))
             case .openRelease:
                 Text(L10n.tr(
-                    "Orbit Sleek \(pending.version) 已发布。",
-                    "Orbit Sleek \(pending.version) is available.",
-                    "Доступна версия Orbit Sleek \(pending.version)."))
-            }
-        }
-    }
-
-    /// Hides the system-drawn window title once the view lands in a window.
-    /// The title string itself stays set (Mission Control, App Exposé, and
-    /// VoiceOver still read it); only the toolbar's leading-edge rendering
-    /// is suppressed, replaced by the centered principal toolbar item above.
-    private struct TitleBarConfigurator: NSViewRepresentable {
-        func makeNSView(context: Context) -> NSView { ConfiguringView() }
-
-        // Re-assert on every SwiftUI update. SwiftUI's navigationTitle is
-        // empty (it kept drawing a leading-edge title on macOS 26), so the
-        // real window title lives here: Mission Control, App Exposé, the
-        // Window menu, and VoiceOver read NSWindow.title; titleVisibility
-        // keeps it out of the toolbar where the overlay draws instead.
-        static func apply(to window: NSWindow?) {
-            guard let window else { return }
-            window.title = MCConstants.appName
-            window.titleVisibility = .hidden
-        }
-
-        func updateNSView(_ nsView: NSView, context: Context) {
-            DispatchQueue.main.async { [weak nsView] in
-                Self.apply(to: nsView?.window)
-            }
-        }
-
-        private final class ConfiguringView: NSView {
-            override func viewDidMoveToWindow() {
-                super.viewDidMoveToWindow()
-                DispatchQueue.main.async { [weak self] in
-                    TitleBarConfigurator.apply(to: self?.window)
-                }
+                    "Orbit Sleek \(pending.version) 已发布。此版本未启用安全的应用内更新，需要手动安装。",
+                    "Orbit Sleek \(pending.version) is available. This build has no verified in-app update configuration and requires manual installation.",
+                    "Доступна версия Orbit Sleek \(pending.version). Эта сборка требует ручной установки."))
             }
         }
     }

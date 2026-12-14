@@ -6,6 +6,14 @@ public struct SelfUpdateConfiguration: Equatable, Sendable {
     public let feedURL: URL
     public let publicKey: String
 
+    public static func orbitSleek(infoDictionary: [String: Any], bundleIdentifier: String?) -> SelfUpdateConfiguration? {
+        guard bundleIdentifier == MCConstants.bundleIdentifier,
+              let candidate = SelfUpdateConfiguration(infoDictionary: infoDictionary),
+              candidate.feedURL.absoluteString == "https://github.com/Gabriel2069/Orbit-Sleek/releases/latest/download/appcast.xml"
+        else { return nil }
+        return candidate
+    }
+
     public init?(infoDictionary: [String: Any]) {
         guard let feed = infoDictionary["SUFeedURL"] as? String,
               let url = URL(string: feed),

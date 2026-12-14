@@ -49,17 +49,36 @@ final class SelfUpdateController: NSObject, SPUUpdaterDelegate {
         })
 
     private override init() {
-        let candidate = SelfUpdateConfiguration(infoDictionary: Bundle.main.infoDictionary ?? [:])
-        // Only an embedded Sleek-owned signed feed can enable installation.
-        configuration = candidate?.feedURL.absoluteString == "https://github.com/Gabriel2069/Orbit-Sleek/releases/latest/download/appcast.xml"
-            && Bundle.main.bundleIdentifier == MCConstants.bundleIdentifier ? candidate : nil
+        configuration = SelfUpdateConfiguration.orbitSleek(
+            infoDictionary: Bundle.main.infoDictionary ?? [:],
+            bundleIdentifier: Bundle.main.bundleIdentifier)
         isConfigured = configuration != nil
         isHomebrew = false
         super.init()
     }
 
-    func start() {
+    // Sparkle cannot replace an app launched from a read-only image or a
+    // translocated Gatekeeper mount. Explain it instead of silently failing.
+    var installationLocationProblem: String? {
+        let url = Bundle.main.bundleURL
+        if url.path.contains("/AppTranslocation/") ||
+            (try? url.resourceValues(forKeys: [.volumeIsReadOnlyKey]).volumeIsReadOnly) == true {
+            return L10n.tr("请将 Orbit Sleek 移至应用程序文件夹，然后重新打开。", "Move Orbit Sleek to Applications, then reopen it to enable installation.", "Переместите Orbit Sleek в Программы и откройте снова.")
+        }
+        return nil
+    }
+
+    var diagnostics: String {
+        let mode = usesInAppUpdates ? "signed Sparkle" : "manual-only (invalid or absent embedded configuration)"
+        return "Orbit Sleek \(installedVersion)\nUpdater: \(mode)\nAutomatic checks: \(automaticChecks)\nAutomatic downloads: \(automaticDownloads)\nLocation: \(Bundle.main.bundleURL.path)\nLast error: \(lastError ?? "none")"
+    }
+
+    func start(checkOnLaunch: Bool = true) {
         guard !started, usesInAppUpdates else { return }
+        if let problem = installationLocationProblem {
+            lastError = problem
+            return
+        }
         started = true
         // Migrate the existing check preference once. Do not overwrite a
         // choice later made in Sparkle's own update window.
@@ -93,7 +112,7 @@ final class SelfUpdateController: NSObject, SPUUpdaterDelegate {
             updater.sendsSystemProfile = false
             // Sparkle documents this immediate, non-interactive launch check.
             // Respect the user's automatic-check preference.
-            if updater.automaticallyChecksForUpdates {
+            if checkOnLaunch && updater.automaticallyChecksForUpdates {
                 updater.checkForUpdatesInBackground()
             }
         } catch {
@@ -107,7 +126,11 @@ final class SelfUpdateController: NSObject, SPUUpdaterDelegate {
     }
 
     func checkForUpdates() {
-        start()
+        if let problem = installationLocationProblem {
+            lastError = problem
+            return
+        }
+        start(checkOnLaunch: false)
         guard let updater, updater.canCheckForUpdates else { return }
         lastError = nil
         updater.checkForUpdates()
@@ -206,8 +229,9 @@ final class SelfUpdateController: NSObject, SPUUpdaterDelegate {
     }
 
     func updater(_ updater: SPUUpdater, didAbortWithError error: any Error) {
-        lastError = error.localizedDescription
         let failure = error as NSError
+        let underlying = (failure.userInfo[NSUnderlyingErrorKey] as? NSError)?.localizedDescription
+        lastError = "\(failure.localizedDescription) [\(failure.domain): \(failure.code)]" + (underlying.map { "\n\($0)" } ?? "")
         let installerErrors = Set([
             SUError.fileCopyFailure.rawValue, SUError.authenticationFailure.rawValue,
             SUError.missingUpdateError.rawValue, SUError.missingInstallerToolError.rawValue,

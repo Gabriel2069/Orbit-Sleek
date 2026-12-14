@@ -14,6 +14,16 @@ final class SelfUpdateConfigurationTests: XCTestCase {
         XCTAssertEqual(SelfUpdateConfiguration(infoDictionary: valid)?.feedURL.host, "updates.example.org")
     }
 
+    func testOrbitSleekRequiresExactIdentityAndFeedAfterPlistRoundTrip() throws {
+        var config = valid
+        config["SUFeedURL"] = "https://github.com/Gabriel2069/Orbit-Sleek/releases/latest/download/appcast.xml"
+        let encoded = try PropertyListSerialization.data(fromPropertyList: config, format: .xml, options: 0)
+        let decoded = try XCTUnwrap(PropertyListSerialization.propertyList(from: encoded, options: [], format: nil) as? [String: Any])
+        XCTAssertNotNil(SelfUpdateConfiguration.orbitSleek(infoDictionary: decoded, bundleIdentifier: MCConstants.bundleIdentifier))
+        XCTAssertNil(SelfUpdateConfiguration.orbitSleek(infoDictionary: decoded, bundleIdentifier: "other.app"))
+        XCTAssertNil(SelfUpdateConfiguration.orbitSleek(infoDictionary: valid, bundleIdentifier: MCConstants.bundleIdentifier))
+    }
+
     func testRejectsIncompleteOrUnsignedConfiguration() {
         for key in valid.keys {
             var configuration = valid

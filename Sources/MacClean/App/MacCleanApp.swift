@@ -11,6 +11,18 @@ struct MacCleanApp: App {
     @State private var showOnboarding = false
 
     init() {
+        // Release smoke check uses the actual application executable and bundle.
+        // It neither starts a window nor connects to the network.
+        if CommandLine.arguments.contains("--verify-signed-updater") {
+            guard SelfUpdateConfiguration.orbitSleek(
+                infoDictionary: Bundle.main.infoDictionary ?? [:],
+                bundleIdentifier: Bundle.main.bundleIdentifier) != nil else {
+                FileHandle.standardError.write(Data("ERROR: packaged executable does not recognize the signed updater\n".utf8))
+                exit(1)
+            }
+            print("Orbit Sleek packaged executable recognizes signed in-app update configuration")
+            exit(0)
+        }
         AppLanguage.registerDefault(.system)
     }
 
