@@ -5,18 +5,20 @@ final class KeyboardShortcutRoutingTests: XCTestCase {
 
     func testShortcutDigitsMapFirstNineModulesExcludingSettings() {
         let items = SidebarItem.keyboardShortcutItems
-        XCTAssertEqual(items.count, min(9, SidebarItem.allCases.filter { $0 != .settings }.count))
+        XCTAssertEqual(items.count, min(9, SidebarItem.allCases.filter { $0 != .settings && $0.isSleekAvailable }.count))
         XCTAssertFalse(items.contains(.settings))
         XCTAssertEqual(items.first, .smartScan)
         XCTAssertEqual(SidebarItem.item(forShortcutDigit: 1), .smartScan)
         XCTAssertEqual(SidebarItem.item(forShortcutDigit: 2), .systemJunk)
-        XCTAssertEqual(SidebarItem.item(forShortcutDigit: 7), .wifiNetworks)
-        XCTAssertEqual(SidebarItem.item(forShortcutDigit: 8), .appPermissions)
+        XCTAssertEqual(SidebarItem.item(forShortcutDigit: 6), .wifiNetworks)
+        XCTAssertEqual(SidebarItem.item(forShortcutDigit: 7), .appPermissions)
         XCTAssertEqual(SidebarItem.item(forShortcutDigit: 9), items[8])
         // Saved Wi-Fi stays ⌘7. Permissions overview is ⌘8, so Optimization
         // becomes ⌘9; Maintenance/Uninstaller/Extensions fall outside ⌘1–⌘9.
-        XCTAssertEqual(SidebarItem.item(forShortcutDigit: 9), .optimization)
-        XCTAssertFalse(items.contains(.maintenance))
+        XCTAssertEqual(SidebarItem.item(forShortcutDigit: 8), .optimization)
+        XCTAssertEqual(SidebarItem.item(forShortcutDigit: 9), .maintenance)
+        XCTAssertFalse(items.contains(.malwareRemoval))
+        XCTAssertFalse(SidebarSection.protection.items.contains(.malwareRemoval))
         XCTAssertFalse(items.contains(.uninstaller))
         XCTAssertFalse(items.contains(.extensions))
     }

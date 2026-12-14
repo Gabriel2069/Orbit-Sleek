@@ -5,6 +5,8 @@ import MacCleanKit
 /// Optimization → Resource Hogs (issue #51). Lists top CPU/memory apps from
 /// `ProcessStatsCollector` and offers a confirmed Force Quit.
 struct ResourceHogsView: View {
+    @Environment(\.moduleIsSelected) private var moduleIsSelected
+    @State private var sampleRequest = 0
     @State private var rows: [ResourceHogRow] = []
     @State private var sortBy: ResourceHogsPolicy.SortKey = .cpu
     @State private var isLoading = true
@@ -29,6 +31,10 @@ struct ResourceHogsView: View {
                 .frame(maxWidth: 220)
 
                 Spacer()
+                Button { sampleRequest &+= 1 } label: {
+                    Label(L10n.tr("刷新", "Refresh", "Обновить"), systemImage: "arrow.clockwise")
+                }
+                .disabled(isLoading)
 
                 Text(L10n.tr("强制退出前会要求确认", "Force Quit asks for confirmation first", "Перед принудительным завершением будет запрос"))
                     .font(.system(size: 11))
@@ -75,19 +81,16 @@ struct ResourceHogsView: View {
                 }
             }
         }
-        .task {
+        .task(id: SampleKey(visible: moduleIsSelected, request: sampleRequest)) {
+            guard moduleIsSelected else { return }
+            isLoading = true
             await refresh()
-            // CPU% needs a second sample; one beat later fills real numbers.
-            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            // Two finite samples provide CPU utilization without a polling loop.
+            do { try await Task.sleep(for: .milliseconds(1200)) } catch { return }
+            guard !Task.isCancelled else { return }
             await refresh()
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 2_500_000_000)
-                await refresh()
-            }
         }
-        .onChange(of: sortBy) { _, _ in
-            Task { await refresh() }
-        }
+        .onChange(of: sortBy) { _, _ in sampleRequest &+= 1 }
         .alert(
             L10n.tr(
                 "强制退出 \(pendingQuit?.snapshot.name ?? "")？",
@@ -114,9 +117,12 @@ struct ResourceHogsView: View {
         }
     }
 
+    private struct SampleKey: Equatable { let visible: Bool; let request: Int }
+
     @MainActor
     private func refresh() async {
         let stats = await collector.getProcessStats()
+        guard !Task.isCancelled, moduleIsSelected else { return }
         let snapshots = stats.map {
             ResourceHogSnapshot(
                 pid: $0.id,

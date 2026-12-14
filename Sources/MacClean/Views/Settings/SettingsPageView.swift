@@ -16,7 +16,7 @@ struct SettingsPageView: View {
         case failed(message: String)
     }
 
-    @AppStorage("showMenuBarWidget") private var showMenuBarWidget = true
+    @AppStorage("showMenuBarWidget") private var showMenuBarWidget = false
     @AppStorage(MenuBarMetric.defaultsKey, store: SharedAppState.defaults) private var menuBarMetricRaw = MenuBarMetric.diskFree.rawValue
     @AppStorage("launchAtLogin") private var launchAtLogin = false
     @AppStorage("removeBackgroundColors") private var removeBackgroundColors = false
@@ -51,12 +51,10 @@ struct SettingsPageView: View {
         Form {
             headerSection
             generalSection
-            alertsSection
             interfaceLanguageSection
             appearanceSection
             languageSection
             excludedFoldersSection
-            malwareDatabasesSection
             aboutSection
         }
         .formStyle(.grouped)
@@ -64,11 +62,9 @@ struct SettingsPageView: View {
         .frame(maxWidth: 680)
         .frame(maxWidth: .infinity)
         .onAppear {
-            launchAtLogin = loginLauncher.refreshStatus()
             keptLanguages = LanguagePreferences.userKept
             selectable = LanguagePreferences.selectableLanguages()
             excludedFolders = FolderExclusionPreferences.paths
-            refreshMalwareSignatures()
             Task.detached(priority: .userInitiated) {
                 let found = LanguageScanner().discoverLproj(in: LanguageScanner.defaultRoots)
                 await MainActor.run {
@@ -236,80 +232,7 @@ struct SettingsPageView: View {
 
     private var generalSection: some View {
         Section(L10n.tr("通用", "General", "Основные")) {
-            // Toggle flips instantly; the SMAppService round-trip runs in the
-            // background with a spinner (no main-thread block, no lag).
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.tr("登录时启动", "Launch at login", "Запускать при входе"))
-                    Text(L10n.tr("登录 macOS 时自动打开 \(MCConstants.appName)。你也可以在“系统设置 → 通用 → 登录项”中管理。", "Open \(MCConstants.appName) automatically when you sign in to macOS. You can also manage this in System Settings → General → Login Items.", "Автоматически открывать \(MCConstants.appName) при входе в macOS. Управлять этим также можно в разделе «Системные настройки» → «Основные» → «Объекты входа и расширения»."))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                if loginLauncher.isBusy {
-                    ProgressView().controlSize(.small)
-                }
-                Toggle(L10n.tr("登录时启动", "Launch at login", "Запускать при входе"), isOn: launchAtLoginBinding)
-                    .toggleStyle(.switch)
-                    .labelsHidden()
-                    .disabled(loginLauncher.isBusy)
-            }
-            .animation(.easeInOut(duration: 0.18), value: loginLauncher.isBusy)
-            if loginLauncher.status == .requiresApproval {
-                Label(L10n.tr("需要在“系统设置 → 通用 → 登录项”中批准", "Needs approval in System Settings → General → Login Items", "Требуется разрешение в разделе «Системные настройки» → «Основные» → «Объекты входа и расширения»"),
-                      systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
-                    .font(.caption)
-            }
-            if let err = loginLauncher.lastError {
-                Label(err.localizedDescription, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
-                    .font(.caption)
-            }
-
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.tr("在菜单栏显示 \(MCConstants.appName)", "Show \(MCConstants.appName) in the menu bar", "Показывать \(MCConstants.appName) в строке меню"))
-                    Text(L10n.tr("在屏幕顶部实时显示 CPU、内存、磁盘、电池和网络状态。点击可展开浮窗。", "Live CPU, memory, disk, battery, and network at the top of your screen. Click to expand the popover.", "Показывает в верхней части экрана данные о CPU, памяти, диске, батарее и сети в реальном времени. Нажмите, чтобы раскрыть панель."))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                if launcher.isBusy {
-                    ProgressView().controlSize(.small)
-                }
-                Toggle(L10n.tr("在菜单栏显示 \(MCConstants.appName)", "Show \(MCConstants.appName) in the menu bar", "Показывать \(MCConstants.appName) в строке меню"), isOn: $showMenuBarWidget)
-                    .toggleStyle(.switch)
-                    .labelsHidden()
-                    .disabled(launcher.isBusy)
-            }
-            .animation(.easeInOut(duration: 0.18), value: launcher.isBusy)
-            .onChange(of: showMenuBarWidget) { _, newValue in
-                Task { await launcher.setEnabled(newValue) }
-            }
-            widgetStatusRow
-            Picker(selection: $menuBarMetricRaw) {
-                ForEach(MenuBarMetric.allCases) { metric in
-                    Text(metric.localizedName).tag(metric.rawValue)
-                }
-            } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.tr("菜单栏显示", "Menu bar display"))
-                    Text(L10n.tr(
-                        "选择应用图标旁显示的紧凑数值。GPU 或电池温度不可用时显示 --。",
-                        "Choose the compact value shown next to the app icon. Unavailable GPU or battery sensors appear as --."
-                    ))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                }
-            }
-            .pickerStyle(.menu)
-            .disabled(!showMenuBarWidget)
-            if let err = launcher.lastError {
-                Label(err.localizedDescription, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.orange)
-                    .font(.caption)
-            }
+            Label(L10n.tr("仅在使用时运行", "Runs only while in use", "Работает только во время использования"), systemImage: "power")
         }
     }
 

@@ -45,7 +45,6 @@ struct SmartScanView: View {
             ("systemJunk", L10n.tr("系统垃圾", "System Junk", "Системный мусор"), "trash.circle.fill", L10n.tr("清理", "Cleanup", "Очистка")),
             ("mailAttachments", L10n.tr("邮件附件", "Mail Attachments", "Почтовые вложения"), "paperclip.circle.fill", L10n.tr("清理", "Cleanup", "Очистка")),
             ("trashBins", L10n.tr("废纸篓", "Trash Bins", "Корзины"), "trash.fill", L10n.tr("清理", "Cleanup", "Очистка")),
-            ("malware", L10n.tr("恶意软件清理", "Malware Removal", "Удаление угроз"), "shield.lefthalf.filled", L10n.tr("防护", "Protection", "Защита")),
             ("privacy", L10n.tr("隐私清理", "Privacy", "Конфиденциальность"), "hand.raised.fill", L10n.tr("防护", "Protection", "Защита")),
             ("optimization", L10n.tr("优化", "Optimization", "Оптимизация"), "gauge.with.dots.needle.67percent", L10n.tr("加速", "Speed", "Ускорение")),
             ("maintenance", L10n.tr("维护", "Maintenance", "Обслуживание"), "wrench.and.screwdriver", L10n.tr("加速", "Speed", "Ускорение")),
@@ -118,7 +117,7 @@ struct SmartScanView: View {
                 Text(L10n.tr("智能扫描", "Smart Scan", "Умное сканирование"))
                     .font(.system(size: 30, weight: .bold))
                     .foregroundStyle(.primary)
-                Text(L10n.tr("扫描 Mac 中的垃圾文件、恶意威胁\n和性能问题", "Scan your Mac for junk files, malware threats,\nand performance issues", "Поиск на Mac мусора, вредоносных программ\nи проблем с производительностью"))
+                Text(L10n.tr("扫描 Mac 中的垃圾文件\n和性能问题", "Scan your Mac for junk files\nand performance issues", "Поиск на Mac мусора\nи проблем с производительностью"))
                     .font(.system(size: 14))
                     .foregroundStyle(.primary.opacity(0.65))
                     .multilineTextAlignment(.center)
@@ -285,9 +284,6 @@ struct SmartScanView: View {
                 if case .results(let cleanup, _, _, _, _) = scanState {
                     resultPill(icon: "trash.circle.fill", label: L10n.tr("清理", "Cleanup", "Очистка"), value: FileSizeFormatter.format(cleanup))
                 }
-                if case .results(_, let threats, _, _, _) = scanState {
-                    resultPill(icon: "shield.lefthalf.filled", label: L10n.tr("防护", "Protection", "Защита"), value: L10n.tr("\(threats) 个威胁", "\(threats) threats", "\(threats) \(L10n.russianPlural(threats, one: "угроза", few: "угрозы", many: "угроз"))"))
-                }
                 if case .results(_, _, let perf, _, _) = scanState {
                     resultPill(icon: "gauge.with.dots.needle.67percent", label: L10n.tr("加速", "Speed", "Ускорение"), value: L10n.tr("\(perf) 项", "\(perf) items", "\(perf) \(L10n.russianPlural(perf, one: "объект", few: "объекта", many: "объектов"))"))
                 }
@@ -361,7 +357,7 @@ struct SmartScanView: View {
             Text(L10n.tr("你的 Mac 很干净！", "Your Mac is clean!", "Ваш Mac чист!"))
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(.primary)
-            Text(L10n.tr("未发现垃圾、威胁或性能问题", "No junk, threats, or performance issues found", "Мусор, угрозы и проблемы с производительностью не обнаружены"))
+            Text(L10n.tr("未发现垃圾或性能问题", "No junk or performance issues found", "Мусор и проблемы с производительностью не обнаружены"))
                 .font(.system(size: 14))
                 .foregroundStyle(.primary.opacity(0.6))
             Button(L10n.tr("完成", "Done", "Готово")) { resetScan() }

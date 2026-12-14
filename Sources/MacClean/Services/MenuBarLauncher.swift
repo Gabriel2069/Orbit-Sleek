@@ -93,7 +93,7 @@ public final class MenuBarLauncher {
     /// crash cannot spam backgroundtaskmanagementd.
     public func ensureHelperRunningIfPreferred() async {
         guard !applicationUpdateInProgress else { return }
-        let enabled = UserDefaults.standard.object(forKey: MenuBarKeepAlive.preferenceKey) as? Bool ?? true
+        let enabled = false // Sleek does not run a resident monitor.
         await reconcileHelper(
             preferenceEnabled: enabled,
             afterRegister: false,
@@ -147,6 +147,7 @@ public final class MenuBarLauncher {
     static let minimumBusyDuration: Duration = .milliseconds(450)
 
     public func setEnabled(_ enabled: Bool) async {
+        guard !enabled else { return } // No new login helper registrations.
         isBusy = true
         let started = ContinuousClock.now
         defer { isBusy = false }

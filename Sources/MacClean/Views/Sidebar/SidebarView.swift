@@ -45,6 +45,8 @@ public enum SidebarItem: String, CaseIterable, Identifiable {
     // Footer (pinned below the list, not rendered in any section)
     case settings = "设置"
 
+    public var isSleekAvailable: Bool { self != .malwareRemoval }
+
     public var id: String { rawValue }
     public var title: String { L10n.tr(rawValue) }
 
@@ -137,7 +139,7 @@ public enum SidebarItem: String, CaseIterable, Identifiable {
     /// Modules jumpable via ⌘1…⌘9 (Settings excluded). Order matches
     /// `CaseIterable` / sidebar listing.
     public static var keyboardShortcutItems: [SidebarItem] {
-        Array(allCases.filter { $0 != .settings }.prefix(9))
+        Array(allCases.filter { $0 != .settings && $0.isSleekAvailable }.prefix(9))
     }
 
     /// 1-based digit → sidebar item for ⌘1…⌘9. Returns nil out of range.
@@ -161,7 +163,7 @@ public enum SidebarSection: String, CaseIterable, Identifiable {
 
     public var items: [SidebarItem] {
         // .settings is pinned to the footer; it never renders inside a section.
-        SidebarItem.allCases.filter { $0.section == self && $0 != .settings }
+        SidebarItem.allCases.filter { $0.section == self && $0 != .settings && $0.isSleekAvailable }
     }
 }
 

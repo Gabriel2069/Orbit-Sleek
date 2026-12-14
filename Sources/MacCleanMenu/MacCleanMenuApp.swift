@@ -5,6 +5,8 @@ import MacCleanKit
 @main
 struct MacCleanMenuApp: App {
     init() {
+        // Kept buildable for upstream compatibility; never run as a resident helper.
+        if Bundle.main.bundleIdentifier == MCConstants.menuBundleIdentifier { exit(0) }
         AppLanguage.registerDefault(.system)
         // Single-instance enforcement. macOS does NOT auto-deduplicate
         // LSUIElement apps by bundle id the way it does for regular apps,
