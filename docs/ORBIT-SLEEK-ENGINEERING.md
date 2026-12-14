@@ -55,3 +55,7 @@ Baseline: afc252e8d7eaf641d3ae9bc65e5b7660e8603ee2 (Mac Sai fork). Preserve upst
 ## Distribution checkpoint
 - CI at 9d05b80 passed. DMG job also compiled, passed tests and verified the 8.1 MB disk image (SHA-256 693b41920e65b7c3845fb0e3750dae5ec06dfe2c7dc7e5c78dbee62e7542dcf4); artifact upload failed because .build is hidden by default. Fixed staging to a visible directory.
 - Version 1.33.2 is the first intended signed distribution. Signing workflow now checks the dedicated secret and public key before compiling, rather than silently skipping a release if configuration is missing. A verified public release and real update between two installed versions remain the acceptance criteria. No visuals changed.
+
+## 1.33.3 distribution correction
+- 1.33.2 signing configuration preflight succeeded (run 49196668612), but the release job attempted cryptographic fixtures before SwiftPM resolved the Sparkle binary tools. No signed release was published.
+- Fixed dependency ordering: compile and test before cryptographic fixtures; explicitly require both Sparkle command-line tools. Added fallback upload of the signed verified DMG, digest and feed from a visible directory, and readback of public release inventory. Security checks remain mandatory; no unsigned substitute. Version bumped to 1.33.3 to preserve release immutability and trigger the existing main-branch release policy. No visual changes or additional paid services.

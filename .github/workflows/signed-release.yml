@@ -49,9 +49,13 @@ jobs:
         run: |
           python3 scripts/test-update-configuration.py
           python3 scripts/test-network-surface.py
-          python3 scripts/test-update-feed.py
       - name: Compile and test
         run: swift test
+      - name: Verify Sparkle signing tools and signed feed policy
+        run: |
+          test -x .build/artifacts/sparkle/Sparkle/bin/sign_update
+          test -x .build/artifacts/sparkle/Sparkle/bin/generate_appcast
+          python3 scripts/test-update-feed.py
       - name: Build Apple Silicon DMG with embedded public key
         run: BUILD_ARCHS="--arch arm64" bash scripts/build-dmg.sh
       - name: Prepare release assets
@@ -64,6 +68,7 @@ jobs:
           printf 'Orbit Sleek %s. Tested Apple Silicon build. Ad-hoc code signing; not notarized.\n' "$version" > "release-assets/OrbitSleek-$version.md"
           (cd release-assets && shasum -a 256 "OrbitSleek-$version.dmg" > "OrbitSleek-$version.dmg.sha256")
       - name: Sign and verify appcast and archive
+        id: signed
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         run: |
@@ -72,6 +77,17 @@ jobs:
           test -n "$SPARKLE_PRIVATE_KEY"
           version=$(tr -d '[:space:]' < VERSION)
           bash scripts/generate-update-feed.sh release-assets "https://github.com/$GITHUB_REPOSITORY/releases/download/v$version/"
+      - name: Save verified signed installer as a fallback
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: Orbit-Sleek-Signed-Apple-Silicon
+          path: |
+            release-assets/OrbitSleek-*.dmg
+            release-assets/OrbitSleek-*.dmg.sha256
+            release-assets/appcast.xml
+          if-no-files-found: error
+          retention-days: 14
       - name: Publish complete signed release
         run: |
           set -euo pipefail
@@ -79,3 +95,8 @@ jobs:
           tag="v$version"
           gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Orbit Sleek $version" --notes-file "release-assets/OrbitSleek-$version.md" "release-assets/OrbitSleek-$version.dmg" "release-assets/OrbitSleek-$version.dmg.sha256" release-assets/appcast.xml
           gh release edit "$tag" --draft=false --latest
+      - name: Confirm public release and asset inventory
+        run: |
+          set -euo pipefail
+          version=$(tr -d '[:space:]' < VERSION)
+          gh release view "v$version" --json isDraft,isPrerelease,assets | python3 -c 'import json,sys; r=json.load(sys.stdin); v=sys.argv[1]; assert not r["isDraft"] and not r["isPrerelease"]; names={a["name"] for a in r["assets"]}; assert {"OrbitSleek-"+v+".dmg","OrbitSleek-"+v+".dmg.sha256","appcast.xml"} <= names, names' "$version"
