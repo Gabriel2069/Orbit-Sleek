@@ -2,6 +2,8 @@ import SwiftUI
 import MacCleanKit
 
 struct SmartScanView: View {
+    @Environment(\.colorScheme) private var orbitScheme
+    @Environment(\.accessibilityReduceMotion) private var orbitReduceMotion
     @Environment(AppState.self) private var appState
     @Environment(\.moduleIsSelected) private var moduleIsSelected
     @AppStorage("removeBackgroundColors") private var removeBackgroundColors = false
@@ -165,9 +167,9 @@ struct SmartScanView: View {
                         .frame(height: 6)
 
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(.primary)
-                        .frame(width: geo.size.width * progress, height: 6)
-                        .animation(.easeInOut(duration: 0.3), value: progress)
+                        .fill(LinearGradient(colors: [OrbitPalette.accent(orbitScheme).opacity(0.65), OrbitPalette.accent(orbitScheme)], startPoint: .leading, endPoint: .trailing))
+                        .frame(width: geo.size.width * min(max(progress, 0), 1), height: 6)
+                        .animation(orbitReduceMotion ? nil : OrbitMotion.page, value: progress)
                 }
             }
             .frame(height: 6)
@@ -188,7 +190,7 @@ struct SmartScanView: View {
                 if removeBackgroundColors { Color.clear }
                 else { OrbitGlassSurface(radius: 19) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
             .padding(.horizontal, 20)
 
             Button(L10n.tr("取消", "Cancel", "Отмена")) { cancelScan() }
@@ -261,8 +263,9 @@ struct SmartScanView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(isActive ? Color.primary.opacity(0.1) : Color.clear)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .background {
+            if isActive { OrbitGlassSurface(radius: 10, selected: true) }
+        }
     }
 
     private func statBadge(label: String, value: String) -> some View {
@@ -271,7 +274,7 @@ struct SmartScanView: View {
                 .font(.system(size: 18, weight: .bold, design: .rounded))
                 .foregroundStyle(.primary)
                 .contentTransition(.numericText())
-                .animation(.easeInOut(duration: 0.2), value: value)
+                .animation(orbitReduceMotion ? nil : OrbitMotion.hover, value: value)
             Text(label)
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(.primary.opacity(0.5))
@@ -286,11 +289,13 @@ struct SmartScanView: View {
 
     private func resultsView(totalSize: UInt64) -> some View {
         VStack(spacing: 20) {
-            SizeDisplay(size: totalSize, label: L10n.tr("发现的垃圾", "of junk found", "найдено мусора"))
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    SizeDisplay(size: totalSize, label: L10n.tr("发现的垃圾", "of junk found", "найдено мусора"))
                 .foregroundStyle(.primary)
-                .padding(.top, 24)
-
-            HStack(spacing: 24) {
+                
+                    Spacer(minLength: 4)
+                    HStack(spacing: 24) {
                 if case .results(let cleanup, _, _, _, _) = scanState {
                     resultPill(icon: "trash.circle.fill", label: L10n.tr("清理", "Cleanup", "Очистка"), value: FileSizeFormatter.format(cleanup))
                 }
@@ -298,6 +303,25 @@ struct SmartScanView: View {
                     resultPill(icon: "gauge.with.dots.needle.67percent", label: L10n.tr("加速", "Speed", "Ускорение"), value: L10n.tr("\(perf) 项", "\(perf) items", "\(perf) \(L10n.russianPlural(perf, one: "объект", few: "объекта", many: "объектов"))"))
                 }
             }
+                }
+                VStack(spacing: 12) {
+                    SizeDisplay(size: totalSize, label: L10n.tr("发现的垃圾", "of junk found", "найдено мусора"))
+                .foregroundStyle(.primary)
+                
+                    HStack(spacing: 24) {
+                if case .results(let cleanup, _, _, _, _) = scanState {
+                    resultPill(icon: "trash.circle.fill", label: L10n.tr("清理", "Cleanup", "Очистка"), value: FileSizeFormatter.format(cleanup))
+                }
+                if case .results(_, _, let perf, _, _) = scanState {
+                    resultPill(icon: "gauge.with.dots.needle.67percent", label: L10n.tr("加速", "Speed", "Ускорение"), value: L10n.tr("\(perf) 项", "\(perf) items", "\(perf) \(L10n.russianPlural(perf, one: "объект", few: "объекта", many: "объектов"))"))
+                }
+            }
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity)
+            .background(OrbitGlassSurface(radius: 19))
+            .padding(.top, 16)
 
             // Fill the remaining height so the list is tall enough to review
             // comfortably (issue #85), instead of a short fixed box.
@@ -307,7 +331,7 @@ struct SmartScanView: View {
                     if removeBackgroundColors { Color.clear }
                     else { OrbitGlassSurface(radius: 19) }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
                 .padding(.horizontal, 20)
 
             CleanupActionBar(
@@ -446,7 +470,7 @@ struct SmartScanView: View {
                 .padding(16)
                 .frame(maxWidth: 420)
                 .background(.primary.opacity(0.06))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
             }
 
             if summary.errorCount > 0 {

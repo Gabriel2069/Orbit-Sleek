@@ -41,6 +41,8 @@ struct FileHandlerView: View {
                 .buttonStyle(.borderless)
                 .help(L10n.tr("刷新", "Refresh", "Обновить"))
             }
+            .padding(10)
+            .background(OrbitGlassSurface(radius: 13))
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
 

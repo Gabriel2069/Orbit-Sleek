@@ -71,7 +71,15 @@ struct SleekOpticalArtwork: View {
     var body: some View {
         ZStack {
             OrbitDeviceHalo().frame(width: 194, height: 126)
-            if theme == .smartScan { monitor } else { opticalPlate }
+            switch theme {
+            case .smartScan: monitor
+            case .cleanup: cleanupObject
+            case .protection: privacyObject
+            case .performance: performanceObject
+            case .applications: applicationsObject
+            case .files: storageObject
+            case .settings: opticalPlate
+            }
         }
         .frame(width: 206, height: 154)
         .accessibilityHidden(true)
@@ -98,6 +106,100 @@ struct SleekOpticalArtwork: View {
             Capsule().fill(metal).frame(width: 66, height: 5)
         }.shadow(color: .black.opacity(0.22), radius: 9, x: 0, y: 6)
     }
+    // A family of static objects, not a set of identical pictogram tiles.
+    private var face: LinearGradient {
+        LinearGradient(colors: [OrbitPalette.sidebar(scheme), OrbitPalette.canvas(scheme)],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+
+    private var cleanupObject: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 15).fill(metal).frame(width: 83, height: 81)
+            RoundedRectangle(cornerRadius: 12).fill(face).frame(width: 77, height: 75)
+            HStack(spacing: 12) {
+                ForEach(0..<3) { _ in
+                    Capsule().fill(OrbitPalette.accent(scheme).opacity(0.56)).frame(width: 3, height: 38)
+                }
+            }
+            Capsule().fill(metal).frame(width: 100, height: 13).offset(y: -43)
+            Capsule().fill(metal).frame(width: 28, height: 9).offset(y: -52)
+            Image(systemName: "sparkle").font(.system(size: 23, weight: .medium))
+                .foregroundStyle(OrbitPalette.accent(scheme)).offset(x: 57, y: -30)
+        }.rotationEffect(.degrees(-9))
+            .shadow(color: .black.opacity(0.22), radius: 8, x: 0, y: 5)
+    }
+
+    private var privacyObject: some View {
+        ZStack {
+            SleekShieldShape().fill(metal).frame(width: 106, height: 121)
+            SleekShieldShape().fill(face).frame(width: 98, height: 112)
+            SleekShieldShape().stroke(OrbitPalette.accent(scheme).opacity(0.30), lineWidth: 1).frame(width: 91, height: 104)
+            VStack(spacing: 0) {
+                RoundedRectangle(cornerRadius: 10).stroke(metal, lineWidth: 5).frame(width: 27, height: 27)
+                RoundedRectangle(cornerRadius: 7).fill(metal).frame(width: 39, height: 28).offset(y: -7)
+            }.offset(y: 5)
+            Circle().fill(OrbitPalette.canvas(scheme)).frame(width: 5, height: 5).offset(y: 15)
+        }.rotationEffect(.degrees(-5))
+            .shadow(color: .black.opacity(0.22), radius: 8, x: 0, y: 5)
+    }
+
+    private var performanceObject: some View {
+        ZStack {
+            Circle().fill(metal).frame(width: 119, height: 119)
+            Circle().fill(face).frame(width: 111, height: 111)
+            Circle().strokeBorder(OrbitPalette.accent(scheme).opacity(0.26), lineWidth: 1).frame(width: 103, height: 103)
+            ForEach(0..<9) { tick in
+                Capsule().fill(OrbitPalette.accent(scheme).opacity(tick.isMultiple(of: 2) ? 0.8 : 0.32))
+                    .frame(width: 2, height: tick.isMultiple(of: 2) ? 9 : 5)
+                    .offset(y: -42)
+                    .rotationEffect(.degrees(-120 + Double(tick) * 30))
+            }
+            Capsule().fill(metal).frame(width: 4, height: 36)
+                .offset(y: -15).rotationEffect(.degrees(37))
+            Circle().fill(metal).frame(width: 11, height: 11)
+            Image(systemName: "bolt.fill").font(.system(size: 12))
+                .foregroundStyle(OrbitPalette.accent(scheme)).offset(y: 27)
+        }.shadow(color: .black.opacity(0.22), radius: 8, x: 0, y: 5)
+    }
+
+    private var applicationsObject: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 19).fill(metal).frame(width: 83, height: 89)
+                .rotationEffect(.degrees(13)).offset(x: 29, y: -13)
+            RoundedRectangle(cornerRadius: 17).fill(face).frame(width: 77, height: 83)
+                .rotationEffect(.degrees(13)).offset(x: 29, y: -13)
+            RoundedRectangle(cornerRadius: 20).fill(metal).frame(width: 96, height: 96)
+                .rotationEffect(.degrees(-9)).offset(x: -14, y: 9)
+            RoundedRectangle(cornerRadius: 17).fill(face).frame(width: 90, height: 90)
+                .rotationEffect(.degrees(-9)).offset(x: -14, y: 9)
+            VStack(spacing: 5) {
+                ForEach(0..<2) { _ in
+                    HStack(spacing: 5) {
+                        ForEach(0..<2) { _ in
+                            RoundedRectangle(cornerRadius: 5).fill(metal).frame(width: 20, height: 20)
+                        }
+                    }
+                }
+            }.rotationEffect(.degrees(-9)).offset(x: -14, y: 9)
+        }.shadow(color: .black.opacity(0.22), radius: 8, x: 0, y: 5)
+    }
+
+    private var storageObject: some View {
+        VStack(spacing: -9) {
+            ForEach(0..<3) { index in
+                ZStack(alignment: .trailing) {
+                    RoundedRectangle(cornerRadius: 10).fill(metal).frame(width: 132, height: 38)
+                    RoundedRectangle(cornerRadius: 8).fill(face).frame(width: 126, height: 32).padding(.trailing, 3)
+                    HStack(spacing: 5) {
+                        Capsule().fill(OrbitPalette.accent(scheme).opacity(0.36)).frame(width: 28, height: 3)
+                        Circle().fill(OrbitPalette.accent(scheme)).frame(width: 4, height: 4)
+                    }.padding(.trailing, 13)
+                }.offset(x: CGFloat(index - 1) * 5)
+            }
+        }.rotationEffect(.degrees(-8))
+            .shadow(color: .black.opacity(0.22), radius: 8, x: 0, y: 5)
+    }
+
     private var opticalPlate: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 24).fill(metal)
@@ -108,6 +210,21 @@ struct SleekOpticalArtwork: View {
                 .foregroundStyle(LinearGradient(colors: [OrbitPalette.accent(scheme), OrbitPalette.accent(scheme).opacity(0.65)], startPoint: .topLeading, endPoint: .bottomTrailing))
         }.frame(width: 108, height: 108).rotationEffect(.degrees(-6))
             .shadow(color: .black.opacity(0.24), radius: 9, x: 0, y: 6)
+    }
+}
+private struct SleekShieldShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height
+        return Path { p in
+            p.move(to: CGPoint(x: w * 0.5, y: 0))
+            p.addQuadCurve(to: CGPoint(x: w * 0.96, y: h * 0.18), control: CGPoint(x: w * 0.7, y: h * 0.14))
+            p.addLine(to: CGPoint(x: w * 0.91, y: h * 0.57))
+            p.addQuadCurve(to: CGPoint(x: w * 0.5, y: h), control: CGPoint(x: w * 0.87, y: h * 0.82))
+            p.addQuadCurve(to: CGPoint(x: w * 0.09, y: h * 0.57), control: CGPoint(x: w * 0.13, y: h * 0.82))
+            p.addLine(to: CGPoint(x: w * 0.04, y: h * 0.18))
+            p.addQuadCurve(to: CGPoint(x: w * 0.5, y: 0), control: CGPoint(x: w * 0.30, y: h * 0.14))
+            p.closeSubpath()
+        }
     }
 }
 private struct TrapezoidStand: Shape {

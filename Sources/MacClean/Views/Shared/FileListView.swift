@@ -138,6 +138,8 @@ public struct FileListView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
+        .background(OrbitGlassSurface(radius: 10))
+        .padding(5)
     }
 
     private var selectionControls: some View {

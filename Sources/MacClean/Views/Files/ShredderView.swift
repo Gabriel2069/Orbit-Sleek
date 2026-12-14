@@ -12,7 +12,8 @@ struct ShredderView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 12) {
+                SleekModuleEmblem(symbol: "scissors")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.tr("文件粉碎", "Shredder", "Уничтожение файлов"))
                         .font(.system(size: 24, weight: .bold))
@@ -23,7 +24,10 @@ struct ShredderView: View {
                 }
                 Spacer()
             }
-            .padding(20)
+            .padding(14)
+            .background(OrbitGlassSurface(radius: 19))
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
 
             Spacer()
 
@@ -128,7 +132,7 @@ struct ShredderView: View {
                     .frame(maxHeight: 200)
                     .background {
                         if removeBackgroundColors { Color.clear }
-                        else { Rectangle().fill(.ultraThinMaterial) }
+                        else { OrbitGlassSurface(radius: 15) }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .padding(.horizontal, 40)

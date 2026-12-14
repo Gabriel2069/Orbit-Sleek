@@ -38,6 +38,13 @@ struct SystemHealthView: View {
                     .disabled(busy)
                 }
                 if let s = snapshot {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 126), spacing: 10)], spacing: 10) {
+                        metricCard(label: "CPU", symbol: "cpu", fraction: s.cpuUsage)
+                        metricCard(label: "GPU", symbol: "gpu", fraction: s.gpuUsage)
+                        metricCard(label: L10n.tr("内存", "Memory", "Память"), symbol: "memorychip",
+                                   fraction: s.memoryTotal > 0 ? Double(s.memoryUsed) / Double(s.memoryTotal) : nil)
+                        metricCard(label: L10n.tr("电池", "Battery", "Батарея"), symbol: "battery.75percent", fraction: s.batteryLevel)
+                    }
                     Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 12) {
                         row("CPU", percent(s.cpuUsage))
                         row("GPU", percent(s.gpuUsage))
@@ -78,6 +85,23 @@ struct SystemHealthView: View {
         }
     }
 
+    private func metricCard(label: String, symbol: String, fraction: Double?) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                OrbitModuleIcon(symbol: symbol, size: 28)
+                Spacer(minLength: 0)
+                Text(percent(fraction)).font(.system(size: 18, weight: .semibold)).monospacedDigit()
+            }
+            Text(label).font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
+            if let fraction, fraction.isFinite, (0...1).contains(fraction) {
+                ProgressView(value: fraction).progressViewStyle(.linear)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(11)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(OrbitGlassSurface(radius: 15))
+    }
     private func row(_ label: String, _ value: String) -> some View {
         GridRow {
             Text(label).foregroundStyle(.secondary)

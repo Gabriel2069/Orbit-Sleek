@@ -41,8 +41,10 @@ struct ResourceHogsView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(10)
+            .background(OrbitGlassSurface(radius: 13))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
 
             Group {
                 if isLoading && rows.isEmpty {

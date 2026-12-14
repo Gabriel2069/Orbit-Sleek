@@ -89,9 +89,10 @@ struct SettingsPageView: View {
                 }
                 Spacer()
                 updateControl
+                    .buttonStyle(OrbitActionStyle(prominent: true))
             }
-            .padding(12)
-            .background(OrbitGlassSurface(radius: 18))
+            .padding(14)
+            .background(OrbitGlassSurface(radius: 19, material: true))
             if selfUpdater.usesInAppUpdates {
                 Toggle(L10n.tr("自动检查更新", "Automatically check for updates", "Автоматически проверять обновления"),
                        isOn: Binding(get: { selfUpdater.automaticChecks }, set: { selfUpdater.setAutomaticChecks($0) }))
@@ -287,6 +288,20 @@ struct SettingsPageView: View {
 
     private var appearanceSection: some View {
         Section(L10n.tr("外观", "Appearance", "Оформление")) {
+            HStack(spacing: 8) {
+                SleekModuleEmblem(symbol: "circle.lefthalf.filled")
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Orbit Midnight").font(.system(size: 13, weight: .semibold))
+                    HStack(spacing: 5) {
+                        ForEach(0..<4) { index in
+                            let color = [Color(red: 0.047, green: 0.063, blue: 0.106), Color(red: 0.063, green: 0.094, blue: 0.149), Color(red: 0.137, green: 0.208, blue: 0.302), Color(red: 0.655, green: 0.788, blue: 0.965)][index]
+                            RoundedRectangle(cornerRadius: 5).fill(color).frame(width: 27, height: 15)
+                                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.secondary.opacity(0.28), lineWidth: 1))
+                        }
+                    }.accessibilityHidden(true)
+                }
+                Spacer(minLength: 0)
+            }.padding(.vertical, 3)
             Picker(L10n.tr("主题", "Theme", "Тема"), selection: $appearanceRaw) {
                 ForEach(AppearanceMode.allCases) { mode in
                     Text(mode.label).tag(mode.rawValue)
