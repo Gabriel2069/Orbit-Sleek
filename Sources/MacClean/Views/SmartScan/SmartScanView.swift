@@ -110,29 +110,37 @@ struct SmartScanView: View {
     // MARK: - Idle
 
     private var idleView: some View {
-        VStack(spacing: 28) {
-            Spacer()
-
-            VStack(spacing: 8) {
-                Text(L10n.tr("智能扫描", "Smart Scan", "Умное сканирование"))
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundStyle(.primary)
-                Text(L10n.tr("扫描 Mac 中的垃圾文件\n和性能问题", "Scan your Mac for junk files\nand performance issues", "Поиск на Mac мусора\nи проблем с производительностью"))
-                    .font(.system(size: 14))
-                    .foregroundStyle(.primary.opacity(0.65))
-                    .multilineTextAlignment(.center)
+        FitOrScroll {
+            VStack(spacing: 18) {
+                Spacer(minLength: 18)
+                SleekScanHero(
+                    title: L10n.tr("智能扫描", "Smart Scan", "Умное сканирование"),
+                    subtitle: L10n.tr("扫描 Mac 中的垃圾文件\n和性能问题", "Scan your Mac for junk files\nand performance issues", "Поиск на Mac мусора\nи проблем с производительностью"),
+                    theme: .smartScan,
+                    actionTitle: L10n.tr("扫描", "Scan", "Сканировать"),
+                    action: startScan
+                )
+                HStack(spacing: 12) {
+                    overviewTile(symbol: "trash.circle", title: L10n.tr("清理", "Cleanup", "Очистка"))
+                    overviewTile(symbol: "gauge.with.dots.needle.67percent", title: L10n.tr("加速", "Speed", "Ускорение"))
+                    overviewTile(symbol: "doc.richtext", title: L10n.tr("文件", "Files", "Файлы"))
+                }
+                .frame(maxWidth: 660)
+                Spacer(minLength: 18)
             }
-
-            ScanButton(
-                title: L10n.tr("扫描", "Scan", "Сканировать"),
-                subtitle: L10n.tr("一键清理", "One-click cleanup", "Очистка одним нажатием"),
-                theme: .smartScan,
-                action: startScan
-            )
-
-            Spacer()
+            .padding(.horizontal, 24)
         }
-        .padding(.horizontal, 40)
+    }
+
+    private func overviewTile(symbol: String, title: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            OrbitModuleIcon(symbol: symbol, size: 34)
+            Text(title).font(.system(size: 13, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(OrbitGlassSurface(radius: 15))
     }
 
     // MARK: - Scanning (redesigned)
@@ -178,7 +186,7 @@ struct SmartScanView: View {
             }
             .background {
                 if removeBackgroundColors { Color.clear }
-                else { Rectangle().fill(.ultraThinMaterial.opacity(0.5)) }
+                else { OrbitGlassSurface(radius: 19) }
             }
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal, 20)
@@ -269,7 +277,9 @@ struct SmartScanView: View {
                 .foregroundStyle(.primary.opacity(0.5))
                 .textCase(.uppercase)
         }
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity)
+        .background(OrbitGlassSurface(radius: 13))
     }
 
     // MARK: - Results
@@ -295,7 +305,7 @@ struct SmartScanView: View {
                 .frame(maxHeight: .infinity)
                 .background {
                     if removeBackgroundColors { Color.clear }
-                    else { Rectangle().fill(.ultraThinMaterial) }
+                    else { OrbitGlassSurface(radius: 19) }
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .padding(.horizontal, 20)
@@ -504,8 +514,7 @@ struct SmartScanView: View {
 
     private func resultPill(icon: String, label: String, value: String) -> some View {
         VStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.system(size: 22))
+            OrbitModuleIcon(symbol: icon, size: 34)
             Text(label)
                 .font(.system(size: 11, weight: .medium))
                 .opacity(0.7)
@@ -513,9 +522,8 @@ struct SmartScanView: View {
                 .font(.system(size: 13, weight: .semibold))
         }
         .foregroundStyle(.primary)
-        .frame(width: 110, height: 90)
-        .background(.primary.opacity(0.1))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .frame(minWidth: 110, minHeight: 96)
+        .background(OrbitGlassSurface(radius: 15))
     }
 
     // MARK: - Actions

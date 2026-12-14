@@ -38,7 +38,8 @@ struct SpaceLensView: View {
     }
 
     private var header: some View {
-        HStack {
+        HStack(spacing: 12) {
+            OrbitModuleIcon(symbol: "chart.pie", size: 44)
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.tr("空间透视", "Space Lens", "Карта диска"))
                     .font(.system(size: 22, weight: .bold))
@@ -65,8 +66,10 @@ struct SpaceLensView: View {
                     ))
             }
         }
+        .padding(17)
+        .background(OrbitGlassSurface(radius: 19))
         .padding(.horizontal, 24)
-        .padding(.vertical, 16)
+        .padding(.vertical, 12)
     }
 
     private var breadcrumbBar: some View {

@@ -21,7 +21,8 @@ struct SystemHealthView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HStack {
+                HStack(spacing: 12) {
+                    OrbitModuleIcon(symbol: "waveform.path.ecg", size: 44)
                     VStack(alignment: .leading) {
                         Text(L10n.tr("系统状态", "System Health", "Состояние системы")).font(.title2.bold())
                         if let sampledAt {
@@ -49,6 +50,9 @@ struct SystemHealthView: View {
                         row(L10n.tr("电池温度", "Battery temperature", "Температура батареи"), s.batteryTemperature.map { String(format: "%.1f °C", $0) } ?? unavailable)
                         row(L10n.tr("温度状态", "Thermal state", "Тепловое состояние"), thermalDescription)
                     }
+                    .padding(17)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(OrbitGlassSurface(radius: 19))
                 } else if !busy {
                     Text(unavailable).foregroundStyle(.secondary)
                 }

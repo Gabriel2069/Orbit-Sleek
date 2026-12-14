@@ -26,7 +26,7 @@ struct CleanupActionBar: View {
             }
         }
         .padding(16)
-        .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(OrbitGlassSurface(radius: 19))
     }
 
     private var selectionSummary: some View {
@@ -64,9 +64,9 @@ private struct CleanupButtonStyle: ButtonStyle {
             .fixedSize(horizontal: true, vertical: false)
             .padding(.horizontal, 20)
             .frame(minHeight: 44)
-            .background(gradient, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .brightness(configuration.isPressed ? -0.08 : 0)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .background(gradient, in: Capsule())
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.25), lineWidth: 1).allowsHitTesting(false))
+            .modifier(OrbitHoverFeedback(radius: 24, pressed: configuration.isPressed, strong: true))
     }
 }
 

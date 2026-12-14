@@ -2,6 +2,8 @@ import SwiftUI
 import MacCleanKit
 
 public struct ScanButton: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let title: String
     let subtitle: String?
     let theme: ModuleTheme
@@ -32,25 +34,23 @@ public struct ScanButton: View {
             Button(action: action) {
                 idleContent
             }
-            .buttonStyle(SuperEllipseButtonStyle(
-                gradient: theme.buttonGradient,
-                size: CGSize(width: 160, height: 160)
-            ))
+            .buttonStyle(OrbitActionStyle(prominent: true))
         }
     }
 
     private var idleContent: some View {
-        VStack(spacing: 6) {
+        HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 32, weight: .light))
-            Text(title)
-                .font(.system(size: 18, weight: .semibold))
-            if let subtitle {
-                Text(subtitle)
-                    .font(.system(size: 11))
-                    .opacity(0.7)
+                .font(.system(size: 19, weight: .medium))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 15, weight: .semibold))
+                if let subtitle {
+                    Text(subtitle).font(.system(size: 11)).opacity(0.82)
+                }
             }
         }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 3)
     }
 
     private var scanningContent: some View {
@@ -61,9 +61,9 @@ public struct ScanButton: View {
 
                 Circle()
                     .trim(from: 0, to: progress)
-                    .stroke(.primary, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .stroke(OrbitPalette.accent(scheme), style: StrokeStyle(lineWidth: 6, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .animation(.easeInOut(duration: 0.3), value: progress)
+                    .animation(reduceMotion ? nil : OrbitMotion.page, value: progress)
 
                 Text("\(Int(progress * 100))%")
                     .font(.system(size: 22, weight: .semibold, design: .rounded))
@@ -75,6 +75,8 @@ public struct ScanButton: View {
 }
 
 public struct ScanProgressRing: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let progress: Double
     let phase: String
     let detail: String?
@@ -95,9 +97,9 @@ public struct ScanProgressRing: View {
 
                 Circle()
                     .trim(from: 0, to: progress)
-                    .stroke(.primary, style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                    .stroke(OrbitPalette.accent(scheme), style: StrokeStyle(lineWidth: 7, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                    .animation(.easeInOut(duration: 0.35), value: progress)
+                    .animation(reduceMotion ? nil : OrbitMotion.page, value: progress)
 
                 Text("\(Int(progress * 100))%")
                     .font(.system(size: 26, weight: .bold, design: .rounded))
@@ -110,7 +112,7 @@ public struct ScanProgressRing: View {
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(.primary)
                     .contentTransition(.interpolate)
-                    .animation(.easeInOut(duration: 0.2), value: phase)
+                    .animation(reduceMotion ? nil : OrbitMotion.hover, value: phase)
 
                 if let detail {
                     Text(detail)

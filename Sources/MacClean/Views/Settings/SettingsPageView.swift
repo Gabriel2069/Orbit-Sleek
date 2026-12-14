@@ -59,7 +59,7 @@ struct SettingsPageView: View {
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
-        .frame(maxWidth: 680)
+        .frame(maxWidth: 740)
         .frame(maxWidth: .infinity)
         .onAppear {
             keptLanguages = LanguagePreferences.userKept
@@ -79,15 +79,19 @@ struct SettingsPageView: View {
 
     private var headerSection: some View {
         Section {
-            HStack {
-                VStack(alignment: .leading) {
+            HStack(spacing: 12) {
+                SleekBrandMark().frame(width: 46, height: 46)
+                VStack(alignment: .leading, spacing: 5) {
                     Text("Orbit Sleek").font(.title2.weight(.semibold))
+                    Text("Orbit Midnight").font(.caption2.weight(.medium)).foregroundStyle(.secondary)
                     Text(L10n.tr("版本", "Version", "Версия") + " " + selfUpdater.installedVersion)
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 updateControl
             }
+            .padding(12)
+            .background(OrbitGlassSurface(radius: 18))
             if selfUpdater.usesInAppUpdates {
                 Toggle(L10n.tr("自动检查更新", "Automatically check for updates", "Автоматически проверять обновления"),
                        isOn: Binding(get: { selfUpdater.automaticChecks }, set: { selfUpdater.setAutomaticChecks($0) }))

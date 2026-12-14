@@ -221,20 +221,14 @@ struct ModuleContainerView: View {
     }
 
     private var idleView: some View {
-        VStack(spacing: 28) {
-            Spacer()
-            VStack(spacing: 10) {
-                Text(title)
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundStyle(.primary)
-                Text(subtitle)
-                    .font(.system(size: 14))
-                    .foregroundStyle(.primary.opacity(0.65))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 380)
+        FitOrScroll {
+            VStack(spacing: 20) {
+                Spacer(minLength: 24)
+                SleekScanHero(title: title, subtitle: subtitle, theme: theme,
+                              actionTitle: L10n.tr("扫描", "Scan", "Сканировать"), action: onScan)
+                Spacer(minLength: 24)
             }
-            ScanButton(title: L10n.tr("扫描", "Scan", "Сканировать"), subtitle: title, theme: theme, action: onScan)
-            Spacer()
+            .padding(.horizontal, 24)
         }
     }
 
@@ -367,9 +361,9 @@ struct ModuleContainerView: View {
             }
             .background {
                 if removeBackgroundColors { Color.clear }
-                else { Rectangle().fill(.ultraThinMaterial) }
+                else { OrbitGlassSurface(radius: 19) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: 19))
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
         }

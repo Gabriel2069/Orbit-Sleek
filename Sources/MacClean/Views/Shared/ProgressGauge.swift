@@ -2,6 +2,8 @@ import SwiftUI
 import MacCleanKit
 
 public struct ProgressGauge: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let progress: Double
     let label: String
     let detail: String?
@@ -23,11 +25,11 @@ public struct ProgressGauge: View {
                 Circle()
                     .trim(from: 0, to: progress)
                     .stroke(
-                        theme.gradient,
+                        OrbitPalette.accent(scheme),
                         style: StrokeStyle(lineWidth: 8, lineCap: .round)
                     )
                     .rotationEffect(.degrees(-90))
-                    .animation(.easeInOut(duration: 0.3), value: progress)
+                    .animation(reduceMotion ? nil : OrbitMotion.page, value: progress)
 
                 VStack(spacing: 2) {
                     Text("\(Int(progress * 100))%")

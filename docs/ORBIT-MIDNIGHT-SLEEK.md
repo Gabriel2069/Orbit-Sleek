@@ -1,0 +1,8 @@
+# Orbit Sleek 1.33.6 · Midnight
+Base f0c35363a0bf548cd5de37ca33548b358e92fe65 (1.33.5, including approved Sleek icon). Canonical Click 1.5.2 / Oficina 26ee440: https://github.com/Gabriel2069/Oficina/tree/26ee4406e0e1443529bc88c8aa98548269f13ca1/docs/identidade/orbit-midnight
+- Reuse canonical palette, backdrop, optical panels, module icons, material and finite hover/press/page/selection timing. MIT reference license retained.
+- Native NavigationSplitView/List, existing row tags, collapsible sections, settings footer, RTL and retained visited views. Approved SVG geometry as a static native mark.
+- Smart Scan and common scanning-module heroes with static optical device/plate art, original localized text and exact scan callbacks. Overview tiles describe categories only, not measured findings.
+- Progress rings, action buttons, result surfaces, settings header, Space Lens header and on-demand system-health panel. Native tables, selections, cancellation, alerts and destructive action confirmation untouched.
+- Preserve removeBackgroundColors preference (neutral backdrop), system/light/dark, accessibility reduce transparency and reduce motion for new transitions. No additional recurring animation, sampling, dependencies, daemon or network access.
+- Only presentation Swift files, docs and version constant changed; no scanner, safety policy, destructive operation, updater or release workflow edited. Existing signed release workflow remains mandatory; no additional test suite or paid service added. The previous pending release may be superseded by GitHub concurrency; this commit includes its changes. Actual macOS visual and installed update validation pending. No measured equivalence with CleanMyMac asserted.

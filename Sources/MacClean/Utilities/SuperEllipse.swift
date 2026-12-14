@@ -78,9 +78,9 @@ public struct SuperEllipseButtonStyle: ButtonStyle {
                     Color.white.opacity(0.08)
                 }
             }
-            .clipShape(SuperEllipse(cornerRadius: size.width * 0.28))
-            .shadow(color: .black.opacity(0.25), radius: 16, y: 8)
-            .scaleEffect(configuration.isPressed ? 0.96 : 1.0)
-            .animation(.easeInOut(duration: 0.12), value: configuration.isPressed)
+            .clipShape(RoundedRectangle(cornerRadius: isPill ? size.height / 2 : 24, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: isPill ? size.height / 2 : 24, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.22), lineWidth: 1).allowsHitTesting(false))
+            .modifier(OrbitHoverFeedback(radius: isPill ? size.height / 2 : 24, pressed: configuration.isPressed, strong: true))
     }
 }
