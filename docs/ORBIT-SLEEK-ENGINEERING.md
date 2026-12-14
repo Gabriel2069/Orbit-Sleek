@@ -51,3 +51,7 @@ Baseline: afc252e8d7eaf641d3ae9bc65e5b7660e8603ee2 (Mac Sai fork). Preserve upst
 - Corrected the failing packaging test that expected a menu helper. CI remains required; signed update end-to-end test pending.
 
 - CI evidence at 1c603d6: Swift compilation completed; 1,369 tests executed, one skipped and two failures, both legacy menu-helper expectations. Updated those expectations to require the isolated identifier and absence of the startup watchdog. Full rerun and signed update verification are pending.
+
+## Distribution checkpoint
+- CI at 9d05b80 passed. DMG job also compiled, passed tests and verified the 8.1 MB disk image (SHA-256 693b41920e65b7c3845fb0e3750dae5ec06dfe2c7dc7e5c78dbee62e7542dcf4); artifact upload failed because .build is hidden by default. Fixed staging to a visible directory.
+- Version 1.33.2 is the first intended signed distribution. Signing workflow now checks the dedicated secret and public key before compiling, rather than silently skipping a release if configuration is missing. A verified public release and real update between two installed versions remain the acceptance criteria. No visuals changed.

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   release:
-    if: github.repository == 'Gabriel2069/Orbit-Sleek' && github.ref == 'refs/heads/main' && vars.SPARKLE_PUBLIC_ED_KEY != ''
+    if: github.repository == 'Gabriel2069/Orbit-Sleek' && github.ref == 'refs/heads/main'
     runs-on: macos-15
     timeout-minutes: 45
     permissions:
@@ -26,6 +26,14 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v6
+      - name: Check signing configuration before building
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          set +x
+          set -euo pipefail
+          test -n "$SPARKLE_PRIVATE_KEY" || { echo "::error::Missing SPARKLE_PRIVATE_KEY"; exit 1; }
+          python3 -c 'import os,base64; assert len(base64.b64decode(os.environ["SPARKLE_PUBLIC_ED_KEY"], validate=True)) == 32, "Invalid public key"'
       - name: Validate version and prevent overwrites
         run: |
           set -euo pipefail

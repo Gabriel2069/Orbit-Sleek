@@ -33,11 +33,15 @@ jobs:
             hdiutil verify "$dmg"
             shasum -a 256 "$dmg" > "$dmg.sha256"
           done
+      - name: Stage verified files outside hidden build directory
+        run: |
+          mkdir -p dist-sleek
+          cp .build/OrbitSleek-*.dmg .build/OrbitSleek-*.dmg.sha256 dist-sleek/
       - uses: actions/upload-artifact@v4
         with:
           name: Orbit-Sleek-Apple-Silicon
           path: |
-            .build/OrbitSleek-*.dmg
-            .build/OrbitSleek-*.dmg.sha256
+            dist-sleek/OrbitSleek-*.dmg
+            dist-sleek/OrbitSleek-*.dmg.sha256
           if-no-files-found: error
           retention-days: 14
