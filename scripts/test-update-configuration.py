@@ -27,7 +27,7 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(config["SUSignedFeedFailureExpirationInterval"], 0)
         self.assertTrue(config["SUEnableAutomaticChecks"])
         self.assertEqual(config["SUScheduledCheckInterval"], 86400)
-        self.assertFalse(config["SUAutomaticallyUpdate"])
+        self.assertTrue(config["SUAutomaticallyUpdate"])
         self.assertFalse(config["SUEnableSystemProfiling"])
 
     def test_rejects_partial_http_and_private_key_sized_input(self):
@@ -85,7 +85,6 @@ class BuildScriptTests(unittest.TestCase):
                 prefix = ["build", *options, "-c", "release", "--arch", "arm64", "--product"]
                 self.assertEqual(calls, [
                     [*prefix, "MacClean"],
-                    [*prefix, "MacCleanMenu"],
                     [*prefix, "MacClean", "--show-bin-path"],
                 ])
 

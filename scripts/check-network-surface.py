@@ -27,6 +27,7 @@ MACHO_MAGIC = {bytes.fromhex(value) for value in (
 APP_URLS = {
     "https://api.github.com/repos/iliyami/MacSai/releases/latest",
     "https://api.github.com/repos/Gabriel2069/Orbit-Sleek/releases/latest",
+    "https://github.com/Gabriel2069/Orbit-Sleek/releases/latest/download/appcast.xml",
     "https://formulae.brew.sh/api/cask/mac-sai.json",
     "https://mb-api.abuse.ch/api/v1/",
     # These are user-initiated browser links, not background fetches.

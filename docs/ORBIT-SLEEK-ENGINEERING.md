@@ -42,3 +42,10 @@ Baseline: afc252e8d7eaf641d3ae9bc65e5b7660e8603ee2 (Mac Sai fork). Preserve upst
 - Replaced upstream release workflow with a read-only, test-gated Apple Silicon DMG artifact workflow. No secrets, paid signing, publication or inherited release automation. DMG uses ad-hoc signing; notarization is not provided.
 - Restored automatic foreground release checks exclusively against Gabriel2069/Orbit-Sleek; validate the repository release URL before offering it. Settings supports manual checks. Installation remains manual pending a trusted signed update channel. No claim of Click-equivalent automatic installation.
 - GitHub Actions currently has no confirmed execution. Enable workflows on the fork and run the PR build before distributing. Do not merge or publish before passing tests.
+
+## Signed updates and scope decision
+- User deferred cloud-storage cleanup; no cloud deletion or eviction in the current scope.
+- Sparkle in-app installation is re-enabled only for the exact Sleek release feed and isolated bundle identifier. Signed feed and Ed25519 archive verification remain mandatory. Automatic downloads are configurable, on by default for signed builds. Installation is gated on completion of destructive operations; no resident monitor.
+- Main-branch VERSION changes (or intentional main workflow dispatch) trigger a signed release only when a dedicated public key is configured. Build/tests/signature verification precede publication; no overwrite of an existing release/tag. Incomplete release remains a draft. No Apple Developer ID purchase or notarization. Ad-hoc builds need real Mac install/update testing.
+- Signing requires one-time local Keychain generation and GitHub secret + public variable setup (scripts/setup-sleek-update-key.sh). No private key may enter chat or Git history. First signed DMG must be installed manually; prior unsigned builds cannot bootstrap trust automatically. Existing upstream website/feed publishing workflows removed from fork branch, not upstream.
+- Corrected the failing packaging test that expected a menu helper. CI remains required; signed update end-to-end test pending.

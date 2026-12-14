@@ -32,7 +32,7 @@ def configuration(environment):
         "SUEnableJavaScript": False,
         "SUEnableAutomaticChecks": True,
         "SUScheduledCheckInterval": 86400,
-        "SUAutomaticallyUpdate": False,
+        "SUAutomaticallyUpdate": True,
         "SUShowReleaseNotes": True,
     }
     if environment.get("UPDATE_CHANNEL_NAME"):

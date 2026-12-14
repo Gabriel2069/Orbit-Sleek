@@ -88,12 +88,26 @@ struct SettingsPageView: View {
                 Spacer()
                 updateControl
             }
-            Toggle(L10n.tr("自动检查更新", "Automatically check for updates", "Автоматически проверять обновления"), isOn: $automaticUpdateChecks)
-            if case .available(let version, let url) = updateState {
-                updateAvailableRow(version: version, url: url)
+            if selfUpdater.usesInAppUpdates {
+                Toggle(L10n.tr("自动检查更新", "Automatically check for updates", "Автоматически проверять обновления"),
+                       isOn: Binding(get: { selfUpdater.automaticChecks }, set: { selfUpdater.setAutomaticChecks($0) }))
+                Toggle(L10n.tr("自动下载并安装更新", "Automatically download and install updates", "Автоматически загружать и устанавливать обновления"),
+                       isOn: Binding(get: { selfUpdater.automaticDownloads }, set: { selfUpdater.setAutomaticDownloads($0) }))
+                    .disabled(!selfUpdater.automaticChecks)
+                if let message = selfUpdater.lastError {
+                    Text(message).font(.caption).foregroundStyle(.secondary)
+                }
+                if selfUpdater.canRetryInstallation {
+                    Button(L10n.tr("重试安装", "Retry Installation", "Повторить установку")) { selfUpdater.retryInstallation() }
+                }
+            } else {
+                Toggle(L10n.tr("自动检查更新", "Automatically check for updates", "Автоматически проверять обновления"), isOn: $automaticUpdateChecks)
+                if case .available(let version, let url) = updateState {
+                    updateAvailableRow(version: version, url: url)
+                }
+                Text(L10n.tr("此版本尚未配置应用内安装。", "In-app installation is not configured in this build.", "В этой сборке установка обновлений внутри приложения ещё не настроена."))
+                    .font(.caption).foregroundStyle(.secondary)
             }
-            Text(L10n.tr("此版本尚未配置应用内安装。", "In-app installation is not configured in this build.", "В этой сборке установка обновлений внутри приложения ещё не настроена."))
-                .font(.caption).foregroundStyle(.secondary)
         }
     }
 

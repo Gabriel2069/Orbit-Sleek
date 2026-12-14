@@ -179,7 +179,11 @@ cat > "${APP_BUNDLE}/Contents/Info.plist" << PLIST
 </plist>
 PLIST
 
-# Sleek intentionally does not configure the inherited Sparkle channel.
+# Accept only our own feed. Without a public key this is a manual-install build.
+if [[ -n "${SPARKLE_PUBLIC_ED_KEY:-}" || -n "${SPARKLE_FEED_URL:-}" ]]; then
+    [[ "${SPARKLE_FEED_URL:-}" == "https://github.com/Gabriel2069/Orbit-Sleek/releases/latest/download/appcast.xml" ]] || { echo "Invalid Sleek feed" >&2; exit 1; }
+fi
+python3 scripts/configure-updates.py "${APP_BUNDLE}/Contents/Info.plist"
 SPARKLE_SOURCE="${BUILD_DIR}/Sparkle.framework"
 if [[ ! -d "$SPARKLE_SOURCE" ]]; then
     SPARKLE_SOURCE=".build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"

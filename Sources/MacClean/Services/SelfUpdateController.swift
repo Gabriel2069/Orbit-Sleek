@@ -35,8 +35,8 @@ final class SelfUpdateController: NSObject, SPUUpdaterDelegate {
     @ObservationIgnored private let alerts = SelfUpdateAlerts()
     @ObservationIgnored private lazy var installation = SelfUpdateInstallationCoordinator(
         activity: .shared,
-        stopHelper: { await MenuBarLauncher.shared.prepareForApplicationUpdate() },
-        resumeHelper: { MenuBarLauncher.shared.resumeAfterCancelledApplicationUpdate() },
+        stopHelper: { true }, // Sleek has no packaged resident helper.
+        resumeHelper: {},
         dismissPrompt: { [weak self] in self?.alerts.dismiss() },
         helperUnavailable: { [weak self] quitting in
             guard let self else { return }
@@ -48,11 +48,12 @@ final class SelfUpdateController: NSObject, SPUUpdaterDelegate {
         })
 
     private override init() {
-        // No signed Sleek release channel has been provisioned. An inherited
-        // Mac Sai Sparkle feed must never install over this fork.
-        configuration = nil
+        let candidate = SelfUpdateConfiguration(infoDictionary: Bundle.main.infoDictionary ?? [:])
+        // Only an embedded Sleek-owned signed feed can enable installation.
+        configuration = candidate?.feedURL.absoluteString == "https://github.com/Gabriel2069/Orbit-Sleek/releases/latest/download/appcast.xml"
+            && Bundle.main.bundleIdentifier == MCConstants.bundleIdentifier ? candidate : nil
         isConfigured = configuration != nil
-        isHomebrew = UpdateChecker.isHomebrewInstall()
+        isHomebrew = false
         super.init()
     }
 
