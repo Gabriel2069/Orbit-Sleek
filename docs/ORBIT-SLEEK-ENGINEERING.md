@@ -32,3 +32,8 @@ Baseline: afc252e8d7eaf641d3ae9bc65e5b7660e8603ee2 (Mac Sai fork). Preserve upst
 - Added policy regression tests; not yet executed on macOS.
 
 - Initial selection now excludes duplicate URLs that appear in any opt-out category. Updated affected upstream test expectations for explicit selection and foreground-only settings; added duplicate-URL regression assertion.
+
+## Third engineering pass
+- All shared preselection routes now honor category opt-outs. Cleanup compares scan-time inode/device when available, in addition to pre-dispatch identity verification. No path API eliminates all races.
+- Isolated app identifier, URL scheme, shared preferences, cache database and logs; DMG staging and filename are separate. Removed bundled login monitor and inherited update feed configuration from packaging. Legacy install/uninstall scripts fail closed rather than modifying Mac Sai.
+- Upstream framework and source attribution retained. No signing identity or paid service provisioned. CI and macOS runtime tests remain required; no claim of functional parity or production readiness.

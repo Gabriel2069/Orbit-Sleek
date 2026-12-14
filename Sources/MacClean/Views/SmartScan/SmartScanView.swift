@@ -641,7 +641,7 @@ struct SmartScanView: View {
                 errorMessages: result.errors.map(\.error),
                 wasCancelled: result.wasCancelled
             )
-            askForSupport = !summary.wasCancelled && SupportAskLedger.shared.shouldAsk(for: summary)
+            askForSupport = false
             scanState = .done(summary: summary, breakdown: breakdown)
         }
     }

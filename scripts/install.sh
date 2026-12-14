@@ -3,6 +3,9 @@
 # Usage: curl -fsSL https://raw.githubusercontent.com/iliyami/MacSai/main/scripts/install.sh | bash
 
 set -euo pipefail
+# Prevent inherited scripts from installing or deleting the upstream app.
+echo 'This upstream installer is disabled in Orbit Sleek. Use the isolated DMG after validation.' >&2
+exit 1
 
 REPO="iliyami/MacSai"
 APP_NAME="Mac Sai.app"

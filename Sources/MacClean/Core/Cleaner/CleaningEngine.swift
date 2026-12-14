@@ -222,6 +222,15 @@ public actor CleaningEngine {
         )
     }
 
+    /// If the scanner captured a real inode, require the same object at
+    /// cleanup time, not just the same pathname. Zero means unavailable.
+    private func validateScannedIdentity(_ item: FileItem, identity: TrashItemIdentity) throws {
+        guard item.inode == 0 || (item.inode == identity.inode && item.deviceID == identity.device) else {
+            throw CocoaError(.fileWriteUnknown, userInfo: [NSLocalizedDescriptionKey:
+                L10n.tr("文件已更改，请重新扫描。", "The file changed since scanning. Scan again.", "Файл изменился после сканирования. Повторите сканирование.")])
+        }
+    }
+
     private func processTrashChunk(_ items: [FileItem]) async -> CleanResult {
         var prepared: [(item: FileItem, bytes: UInt64, identity: TrashItemIdentity)] = []
         var errors: [CleanError] = []
@@ -231,6 +240,7 @@ public actor CleaningEngine {
             do {
                 try safetyGuard.validatePath(item.url)
                 let identity = try readIdentity(item.url)
+                try validateScannedIdentity(item, identity: identity)
                 let bytes = item.isDirectory ? Self.recursiveAllocatedSize(of: item.url) : item.size
                 prepared.append((item, bytes, identity))
             } catch {
@@ -360,6 +370,7 @@ public actor CleaningEngine {
             do {
                 try safetyGuard.validatePath(item.url)
                 originalIdentity = mode == .permanent ? try readIdentity(item.url) : nil
+                if let originalIdentity { try validateScannedIdentity(item, identity: originalIdentity) }
             } catch {
                 skippedCount += 1
                 errors.append(CleanError(

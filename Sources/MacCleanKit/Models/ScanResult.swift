@@ -55,6 +55,6 @@ public extension Array where Element == ScanResult {
     /// categories that ask for it (`autoSelect`) and nothing else, so items
     /// listed for review start unchecked.
     var preselectedURLs: Set<URL> {
-        Set(filter(\.autoSelect).flatMap { $0.items.map(\.url) })
+        CleanupSelectionPolicy.initialURLs(in: self)
     }
 }

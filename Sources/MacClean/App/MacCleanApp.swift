@@ -47,7 +47,7 @@ struct MacCleanApp: App {
                     // Expect exactly macclean://module/<slug> — one path
                     // segment (pathComponents is ["/", "<slug>"]). Reject
                     // malformed multi-segment URLs rather than guessing.
-                    guard url.scheme == "macclean", url.host == "module",
+                    guard url.scheme == "orbitsleek", url.host == "module",
                           url.pathComponents.count == 2,
                           let id = url.pathComponents.last,
                           let item = SidebarItem(deepLinkID: id), item.isSleekAvailable else { return }

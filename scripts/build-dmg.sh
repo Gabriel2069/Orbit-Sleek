@@ -27,8 +27,8 @@
 
 set -euo pipefail
 
-APP_NAME="Mac Sai"
-BUNDLE_ID="com.macclean.app"
+APP_NAME="Orbit Sleek"
+BUNDLE_ID="com.gabriel2069.orbit.sleek"
 VERSION="${VERSION:-$(cat VERSION 2>/dev/null | tr -d '[:space:]' || echo '1.0.0')}"
 BUILD_NUMBER="${BUILD_NUMBER:-${VERSION%%-*}}"
 if [[ ! "$BUILD_NUMBER" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
@@ -44,11 +44,11 @@ fi
 # (BUILD_ARCHS override) emits to .build/<triple>/release/. Hardcoding one of
 # them silently bundles stale binaries from the other (a 1.9.0 app shipped in
 # a 1.10.0 wrapper during dev-install testing — binary and Info.plist drift).
-DMG_DIR=".build/dmg"
+DMG_DIR=".build/sleek-dmg"
 if [[ -n "${DMG_STAGING_ROOT:-}" ]]; then
     DMG_DIR=$(mktemp -d "${DMG_STAGING_ROOT%/}/macsai-staging.XXXXXX")
 fi
-DMG_NAME="MacSai-${VERSION}.dmg"
+DMG_NAME="OrbitSleek-${VERSION}.dmg"
 
 # Detect signing capability
 APP_ONLY=false
@@ -101,7 +101,6 @@ BUILD_ARCHS="${BUILD_ARCHS:---arch arm64 --arch x86_64}"
 echo "[1/7] Building release binaries (${BUILD_ARCHS})..."
 # Bash 3.2 treats an empty array as unset under nounset; expand it only when set.
 swift build ${SWIFT_BUILD_OPTIONS[@]+"${SWIFT_BUILD_OPTIONS[@]}"} -c release ${BUILD_ARCHS} --product MacClean
-swift build ${SWIFT_BUILD_OPTIONS[@]+"${SWIFT_BUILD_OPTIONS[@]}"} -c release ${BUILD_ARCHS} --product MacCleanMenu
 BUILD_DIR=$(swift build ${SWIFT_BUILD_OPTIONS[@]+"${SWIFT_BUILD_OPTIONS[@]}"} -c release ${BUILD_ARCHS} --product MacClean --show-bin-path)
 echo "  → Binaries: ${BUILD_DIR}"
 
@@ -169,10 +168,10 @@ cat > "${APP_BUNDLE}/Contents/Info.plist" << PLIST
     <array>
         <dict>
             <key>CFBundleURLName</key>
-            <string>com.macclean.deeplink</string>
+            <string>com.gabriel2069.orbit.sleek.deeplink</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>macclean</string>
+                <string>orbitsleek</string>
             </array>
         </dict>
     </array>
@@ -180,7 +179,7 @@ cat > "${APP_BUNDLE}/Contents/Info.plist" << PLIST
 </plist>
 PLIST
 
-python3 scripts/configure-updates.py "${APP_BUNDLE}/Contents/Info.plist"
+# Sleek intentionally does not configure the inherited Sparkle channel.
 SPARKLE_SOURCE="${BUILD_DIR}/Sparkle.framework"
 if [[ ! -d "$SPARKLE_SOURCE" ]]; then
     SPARKLE_SOURCE=".build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
@@ -196,74 +195,7 @@ if [ -f "Resources/AppIcon.icns" ]; then
     cp "Resources/AppIcon.icns" "${APP_BUNDLE}/Contents/Resources/"
 fi
 
-# Step 2.5: Nest the menu bar widget inside the main app as a LoginItem.
-# SMAppService.loginItem(identifier:) expects the helper at this exact path
-# (Contents/Library/LoginItems/<helper>.app), and the helper's bundle id
-# is what gets passed to register(). LSUIElement=true keeps it off the
-# Dock; it lives in the menu bar only.
-echo "[2.5/7] Bundling MacCleanMenu widget..."
-MENU_APP="${APP_BUNDLE}/Contents/Library/LoginItems/MacCleanMenu.app"
-mkdir -p "${MENU_APP}/Contents/MacOS"
-mkdir -p "${MENU_APP}/Contents/Resources"
-
-cp "${BUILD_DIR}/MacCleanMenu" "${MENU_APP}/Contents/MacOS/"
-
-cat > "${MENU_APP}/Contents/Info.plist" << MENU_PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>CFBundleDevelopmentRegion</key>
-    <string>en</string>
-    <key>CFBundleLocalizations</key>
-    <array>
-        <string>en</string>
-        <string>ru</string>
-        <string>de</string>
-        <string>zh-Hans</string>
-        <string>zh-Hant</string>
-        <string>fr</string>
-        <string>it</string>
-        <string>es</string>
-        <string>pt-BR</string>
-        <string>ja</string>
-        <string>ko</string>
-        <string>tr</string>
-        <string>fa</string>
-    </array>
-    <key>CFBundleExecutable</key>
-    <string>MacCleanMenu</string>
-    <key>CFBundleIdentifier</key>
-    <string>com.macclean.menu</string>
-    <key>CFBundleInfoDictionaryVersion</key>
-    <string>6.0</string>
-    <key>CFBundleName</key>
-    <string>Mac Sai Menu</string>
-    <key>CFBundleDisplayName</key>
-    <string>Mac Sai Menu</string>
-    <key>CFBundlePackageType</key>
-    <string>APPL</string>
-    <key>CFBundleShortVersionString</key>
-    <string>${VERSION}</string>
-    <key>CFBundleVersion</key>
-    <string>${BUILD_NUMBER}</string>
-    <key>LSMinimumSystemVersion</key>
-    <string>14.0</string>
-    <key>NSPrincipalClass</key>
-    <string>NSApplication</string>
-    <key>CFBundleIconFile</key>
-    <string>AppIcon</string>
-    <key>NSHighResolutionCapable</key>
-    <true/>
-    <key>LSUIElement</key>
-    <true/>
-</dict>
-</plist>
-MENU_PLIST
-
-if [ -f "Resources/AppIcon.icns" ]; then
-    cp "Resources/AppIcon.icns" "${MENU_APP}/Contents/Resources/"
-fi
+# Sleek has no bundled login-item monitor.
 
 # Step 3: Entitlements (needed for notarization with hardened runtime).
 # Keep this OUTSIDE the DMG staging folder — it is codesign input only and
@@ -301,8 +233,7 @@ for component in \
     "${SPARKLE_VERSION}/Updater.app" \
     "${SPARKLE_VERSION}/XPCServices/Installer.xpc" \
     "${SPARKLE_VERSION}/XPCServices/Downloader.xpc" \
-    "${SPARKLE_BUNDLE}" \
-    "${MENU_APP}"; do
+    "${SPARKLE_BUNDLE}"; do
     codesign "${SIGN_OPTIONS[@]}" "$component"
 done
 codesign "${SIGN_OPTIONS[@]}" --entitlements "${ENTITLEMENTS_FILE}" "${APP_BUNDLE}"

@@ -33,6 +33,9 @@ APP_URLS = {
     "https://buymeacoffee.com/iliyami/membership",
     "https://github.com/iliyami/MacSai", "https://github.com/iliyami/MacSai/releases",
     "https://github.com/iliyami/MacSai/issues/new/choose",
+    "https://github.com/Gabriel2069/Orbit-Sleek",
+    "https://github.com/Gabriel2069/Orbit-Sleek/issues/new/choose",
+    "https://github.com/Gabriel2069/Orbit-Sleek/releases",
     # Local browser/settings routes and the menu helper's own deep link.
     "arc://extensions", "brave://extensions", "edge://extensions",
     "macappstore://showUpdatesPage", "macclean://module/",
@@ -123,7 +126,6 @@ def binaries_for(target):
         covered = {path for path, _ in binaries}
         expected_app_paths = {
             "Contents/MacOS/MacClean",
-            "Contents/Library/LoginItems/MacCleanMenu.app/Contents/MacOS/MacCleanMenu",
         }
         found_app_paths = set()
         for path in bundle.rglob("*"):
