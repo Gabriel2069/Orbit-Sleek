@@ -142,14 +142,14 @@ struct ContentView: View {
             switch pending.action {
             case .brewCommand(let cmd):
                 Text(L10n.tr(
-                    "Mac Sai \(pending.version) 已发布。使用 Homebrew 升级：\n\(cmd)",
-                    "Mac Sai \(pending.version) is available. Upgrade with Homebrew:\n\(cmd)",
-                    "Доступна версия Mac Sai \(pending.version). Обновите через Homebrew:\n\(cmd)"))
+                    "Orbit Sleek \(pending.version) 已发布。使用 Homebrew 升级：\n\(cmd)",
+                    "Orbit Sleek \(pending.version) is available. Upgrade with Homebrew:\n\(cmd)",
+                    "Доступна версия Orbit Sleek \(pending.version). Обновите через Homebrew:\n\(cmd)"))
             case .openRelease:
                 Text(L10n.tr(
-                    "Mac Sai \(pending.version) 已发布。",
-                    "Mac Sai \(pending.version) is available.",
-                    "Доступна версия Mac Sai \(pending.version)."))
+                    "Orbit Sleek \(pending.version) 已发布。",
+                    "Orbit Sleek \(pending.version) is available.",
+                    "Доступна версия Orbit Sleek \(pending.version)."))
             }
         }
     }

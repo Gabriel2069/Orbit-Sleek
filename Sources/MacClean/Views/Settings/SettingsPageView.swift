@@ -86,8 +86,11 @@ struct SettingsPageView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Link(L10n.tr("查看发布页", "View Releases", "Открыть страницу релизов"),
-                     destination: URL(string: "https://github.com/Gabriel2069/Orbit-Sleek/releases")!)
+                updateControl
+            }
+            Toggle(L10n.tr("自动检查更新", "Automatically check for updates", "Автоматически проверять обновления"), isOn: $automaticUpdateChecks)
+            if case .available(let version, let url) = updateState {
+                updateAvailableRow(version: version, url: url)
             }
             Text(L10n.tr("此版本尚未配置应用内安装。", "In-app installation is not configured in this build.", "В этой сборке установка обновлений внутри приложения ещё не настроена."))
                 .font(.caption).foregroundStyle(.secondary)
@@ -134,7 +137,7 @@ struct SettingsPageView: View {
 
     @ViewBuilder
     private func updateAvailableRow(version: String, url: URL) -> some View {
-        if UpdateChecker.isHomebrewInstall() {
+        if false {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L10n.tr("发现版本 \(version)。请使用 Homebrew 更新：", "Version \(version) is available. Update with Homebrew:", "Доступна версия \(version). Обновите через Homebrew:"))
@@ -166,7 +169,7 @@ struct SettingsPageView: View {
     private func startUpdateCheck() {
         updateState = .checking
         Task {
-            let result = await UpdateChecker.check()
+            let result = await UpdateChecker.check(isHomebrew: false)
             switch result {
             case .upToDate:
                 updateState = .upToDate

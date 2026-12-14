@@ -20,6 +20,7 @@ final class UpdateCoordinator {
     var pendingUpdate: PendingUpdate?
 
     private let defaults = UserDefaults.standard
+    private var checkInFlight = false
     private enum Key {
         static let autoCheck = "automaticUpdateChecks"
         static let lastCheck = "lastUpdateCheckDate"
@@ -28,7 +29,7 @@ final class UpdateCoordinator {
 
     /// Default ON: absent key reads as enabled.
     private var automaticChecksEnabled: Bool {
-        false // disabled until a Sleek-owned release channel is configured
+        defaults.object(forKey: Key.autoCheck) == nil ? true : defaults.bool(forKey: Key.autoCheck)
     }
 
     private var lastCheck: Date? {
@@ -40,10 +41,12 @@ final class UpdateCoordinator {
     /// launch and on app-activation; the persisted last-check date throttles it
     /// to once per `UpdateScheduler.checkInterval`, and one popup per session.
     func runCheckIfDue() async {
-        guard automaticChecksEnabled, pendingUpdate == nil else { return }
+        guard automaticChecksEnabled, pendingUpdate == nil, !checkInFlight else { return }
         guard UpdateScheduler.isCheckDue(now: Date(), lastCheck: lastCheck) else { return }
 
-        let result = await UpdateChecker.check()
+        checkInFlight = true
+        defer { checkInFlight = false }
+        let result = await UpdateChecker.check(isHomebrew: false)
         // Stamp the time even on failure so a flaky network can't tight-loop.
         defaults.set(Date().timeIntervalSinceReferenceDate, forKey: Key.lastCheck)
 
@@ -53,7 +56,7 @@ final class UpdateCoordinator {
         ), case .updateAvailable(let version, let url) = result else { return }
 
         let action = UpdateScheduler.updateAction(
-            isHomebrew: UpdateChecker.isHomebrewInstall(),
+            isHomebrew: false,
             releaseURL: url,
             brewCommand: "brew upgrade --cask mac-sai"
         )

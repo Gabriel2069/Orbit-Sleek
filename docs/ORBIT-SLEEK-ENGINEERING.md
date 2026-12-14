@@ -37,3 +37,8 @@ Baseline: afc252e8d7eaf641d3ae9bc65e5b7660e8603ee2 (Mac Sai fork). Preserve upst
 - All shared preselection routes now honor category opt-outs. Cleanup compares scan-time inode/device when available, in addition to pre-dispatch identity verification. No path API eliminates all races.
 - Isolated app identifier, URL scheme, shared preferences, cache database and logs; DMG staging and filename are separate. Removed bundled login monitor and inherited update feed configuration from packaging. Legacy install/uninstall scripts fail closed rather than modifying Mac Sai.
 - Upstream framework and source attribution retained. No signing identity or paid service provisioned. CI and macOS runtime tests remain required; no claim of functional parity or production readiness.
+
+## Distribution gate
+- Replaced upstream release workflow with a read-only, test-gated Apple Silicon DMG artifact workflow. No secrets, paid signing, publication or inherited release automation. DMG uses ad-hoc signing; notarization is not provided.
+- Restored automatic foreground release checks exclusively against Gabriel2069/Orbit-Sleek; validate the repository release URL before offering it. Settings supports manual checks. Installation remains manual pending a trusted signed update channel. No claim of Click-equivalent automatic installation.
+- GitHub Actions currently has no confirmed execution. Enable workflows on the fork and run the PR build before distributing. Do not merge or publish before passing tests.

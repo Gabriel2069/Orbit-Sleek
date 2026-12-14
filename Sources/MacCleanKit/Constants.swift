@@ -258,7 +258,7 @@ public enum MCConstants {
     public static let supportURL = URL(string: "https://buymeacoffee.com/iliyami")!
     /// Opened from the Supporters row in Settings. Never fetched either.
     public static let membershipURL = URL(string: "https://buymeacoffee.com/iliyami/membership")!
-    public static let latestReleaseAPI = URL(string: "https://api.github.com/repos/iliyami/MacSai/releases/latest")!
+    public static let latestReleaseAPI = URL(string: "https://api.github.com/repos/Gabriel2069/Orbit-Sleek/releases/latest")!
     /// Homebrew's public API for the official cask. Its `version` reflects what
     /// `brew upgrade --cask mac-sai` can actually install right now (autobump
     /// lags GitHub releases by a few days), so Homebrew installs check this

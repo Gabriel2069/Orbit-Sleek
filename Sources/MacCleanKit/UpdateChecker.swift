@@ -97,30 +97,29 @@ public enum UpdateChecker {
         session: URLSession = .shared,
         isHomebrew: Bool = isHomebrewInstall()
     ) async -> CheckResult {
-        let sourceURL = updateSourceURL(isHomebrew: isHomebrew)
+        // Sleek has no Homebrew cask. Never contact the upstream cask.
+        let sourceURL = MCConstants.latestReleaseAPI
         var request = URLRequest(url: sourceURL, timeoutInterval: 10)
         request.setValue(
-            isHomebrew ? "application/json" : "application/vnd.github+json",
+            "application/vnd.github+json",
             forHTTPHeaderField: "Accept")
         do {
-            let (data, _) = try await session.data(for: request)
-            let version: String
-            let url: URL
-            if isHomebrew {
-                guard let caskVersion = parseCaskVersion(data) else {
-                    return .failed(message: L10n.tr("Homebrew 返回了无法识别的响应。", "Unexpected response from Homebrew.", "Неожиданный ответ от Homebrew."))
-                }
-                version = caskVersion
-                // Brew installs act via `brew upgrade`, not a download link;
-                // the releases page is a sensible fallback URL.
-                url = MCConstants.releasesURL
-            } else {
-                guard let parsed = parseLatestRelease(data) else {
-                    return .failed(message: L10n.tr("GitHub 返回了无法识别的响应。", "Unexpected response from GitHub.", "Неожиданный ответ от GitHub."))
-                }
-                version = parsed.version
-                url = parsed.url
+            let (data, response) = try await session.data(for: request)
+            guard let http = response as? HTTPURLResponse else {
+                return .failed(message: "Invalid release response")
             }
+            if http.statusCode == 404 { return .failed(message: "No Orbit Sleek release published yet") }
+            guard http.statusCode == 200,
+                  let parsed = parseLatestRelease(data),
+                  parsed.url.scheme == "https",
+                  parsed.url.host == "github.com",
+                  parsed.url.user == nil, parsed.url.password == nil,
+                  parsed.url.path.hasPrefix("/Gabriel2069/Orbit-Sleek/releases/tag/"),
+                  parsed.url.pathComponents.count == 6 else {
+                return .failed(message: "Invalid Orbit Sleek release")
+            }
+            let version = parsed.version
+            let url = parsed.url
             return isNewer(version, than: currentVersion)
                 ? .updateAvailable(version: version, url: url)
                 : .upToDate

@@ -62,8 +62,7 @@ class NetworkSurfaceTests(unittest.TestCase):
         info.parent.mkdir(parents=True)
         info.write_bytes(plistlib.dumps({}))
         framework = bundle / "Contents/Frameworks/Sparkle.framework"
-        files = [bundle / "Contents/MacOS/MacClean",
-                 bundle / "Contents/Library/LoginItems/MacCleanMenu.app/Contents/MacOS/MacCleanMenu"]
+        files = [bundle / "Contents/MacOS/MacClean"]
         files += [framework / relative for relative in SURFACE.SPARKLE_COMPONENTS]
         for path in files:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -73,10 +72,10 @@ class NetworkSurfaceTests(unittest.TestCase):
         framework_info.write_bytes(plistlib.dumps({"CFBundleShortVersionString": "2.10.1"}))
         return bundle, framework
 
-    def testInventoryRequiresAllSevenBinaries(self):
+    def testInventoryRequiresAllSixBinaries(self):
         with tempfile.TemporaryDirectory() as directory:
             bundle, _ = self.bundle_fixture(Path(directory))
-            self.assertEqual(len(SURFACE.binaries_for(bundle)), 7)
+            self.assertEqual(len(SURFACE.binaries_for(bundle)), 6)
 
     def testMissingAndAdditionalSparkleComponentsFail(self):
         with tempfile.TemporaryDirectory() as directory:
