@@ -55,7 +55,7 @@ struct MacCleanApp: App {
                 }
         }
         .windowStyle(.titleBar)
-        .defaultSize(width: 960, height: 620)
+        .defaultSize(width: 1000, height: 690)
         // Keep the standard "Settings…" menu item + Cmd-comma, but route
         // them to the in-app page (the separate Settings window is gone).
         .commands {

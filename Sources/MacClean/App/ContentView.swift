@@ -15,6 +15,8 @@ struct ContentView: View {
     @State private var updateCoordinator = UpdateCoordinator()
     @State private var selfUpdater = SelfUpdateController.shared
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Right-to-left applies inside the sidebar and the module panes, not to
     /// the NavigationSplitView itself: its AppKit split view always lays out
@@ -53,6 +55,8 @@ struct ContentView: View {
                             .opacity(isSelected ? 1 : 0)
                             .allowsHitTesting(isSelected)
                             .accessibilityHidden(!isSelected)
+                            .zIndex(isSelected ? 1 : 0)
+                            .animation(reduceMotion ? nil : OrbitMotion.page, value: isSelected)
                             .environment(\.moduleIsSelected, isSelected)
                     }
                 }
@@ -81,6 +85,7 @@ struct ContentView: View {
             .toolbarBackground(.hidden, for: .windowToolbar)
             .environment(\.layoutDirection, contentDirection)
         }
+        .tint(OrbitPalette.accent(scheme))
         .disabled(selfUpdater.isPreparingInstallation)
         .overlay {
             if selfUpdater.isPreparingInstallation {

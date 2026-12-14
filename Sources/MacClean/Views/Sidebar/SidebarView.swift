@@ -169,6 +169,8 @@ public enum SidebarSection: String, CaseIterable, Identifiable {
 
 public struct SidebarView: View {
     @Binding var selection: SidebarItem?
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Sections the user has collapsed. Native `.sidebar` Sections only reveal
     /// a collapse chevron on hover and don't fold on a title click, so we render
     /// our own header rows with an always-visible chevron that fold on tap.
@@ -180,6 +182,16 @@ public struct SidebarView: View {
 
     public var body: some View {
         VStack(spacing: 0) {
+            HStack(spacing: 9) {
+                SleekBrandMark().frame(width: 34, height: 34)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("ORBIT").font(.system(size: 10, weight: .semibold)).tracking(2.4)
+                        .foregroundStyle(OrbitPalette.accent(scheme))
+                    Text("Sleek").font(.system(size: 21, weight: .semibold))
+                }
+                Spacer(minLength: 0)
+            }.padding(.horizontal, 12).padding(.vertical, 14)
+                .accessibilityElement(children: .combine)
             List(selection: $selection) {
                 ForEach(SidebarSection.allCases) { section in
                     if section == .main {
@@ -197,15 +209,17 @@ public struct SidebarView: View {
                 }
             }
             .listStyle(.sidebar)
-
-            Divider().opacity(0.4)
+            .scrollContentBackground(.hidden)
+            Rectangle().fill(OrbitPalette.edge(scheme)).frame(height: 1).padding(.horizontal, 12)
 
             settingsFooter
         }
         .frame(
-            minWidth: AppLanguage.current.resolved == .de ? 250 : 180,
-            idealWidth: AppLanguage.current.resolved == .de ? 260 : 200
+            minWidth: AppLanguage.current.resolved == .de ? 250 : 190,
+            idealWidth: AppLanguage.current.resolved == .de ? 260 : 212
         )
+        .background(OrbitGlassSurface(radius: 22, material: true))
+        .padding(8)
     }
 
     /// A collapsible section header: always-visible leading chevron + title;
@@ -226,7 +240,7 @@ public struct SidebarView: View {
         .padding(.top, 6)
         .contentShape(Rectangle())
         .onTapGesture {
-            withAnimation(.easeInOut(duration: 0.18)) {
+            withAnimation(reduceMotion ? nil : OrbitMotion.selection) {
                 if isCollapsed { collapsedSections.remove(section) }
                 else { collapsedSections.insert(section) }
             }
@@ -258,24 +272,30 @@ public struct SidebarView: View {
             .padding(.vertical, 8)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(selection == .settings ? Color.primary.opacity(0.10) : Color.clear)
-        )
+        .buttonStyle(OrbitCardButtonStyle(radius: 12))
+        .background {
+            if selection == .settings { OrbitGlassSurface(radius: 12, selected: true) }
+        }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .accessibilityLabel(L10n.tr("设置", "Settings", "Настройки"))
     }
 
     private func sidebarRow(_ item: SidebarItem) -> some View {
-        Label {
-            Text(item.title)
-                .fontWeight(item == .smartScan ? .semibold : .regular)
-        } icon: {
-            Image(systemName: item.icon)
-                .foregroundStyle(item.theme.accentColor)
+        HStack(spacing: 8) {
+            Capsule().fill(OrbitPalette.accent(scheme)).frame(width: 3, height: 17)
+                .opacity(selection == item ? 1 : 0)
+            OrbitModuleIcon(symbol: item.icon, size: 25)
+            Text(item.title).font(.system(size: 13, weight: selection == item || item == .smartScan ? .semibold : .regular))
+            Spacer(minLength: 0)
         }
+        .padding(.vertical, 3)
+        .contentShape(Rectangle())
+        .modifier(OrbitHoverFeedback(radius: 10, pressed: false))
+        .listRowBackground(Group {
+            if selection == item { OrbitGlassSurface(radius: 12, selected: true) }
+            else { Color.clear }
+        })
         .tag(item)
     }
 }
