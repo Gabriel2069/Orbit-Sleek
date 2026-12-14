@@ -7,26 +7,12 @@ final class SettingsNavigationTests: XCTestCase {
         XCTAssertEqual(SidebarItem(deepLinkID: "settings"), .settings)
     }
 
-    func testLaunchAtLoginRefreshesFromServiceStatusOnAppear() throws {
+    func testResidentControlsAreNotExposed() throws {
         let source = try settingsPageSource()
-
-        XCTAssertTrue(
-            source.contains("launchAtLogin = loginLauncher.refreshStatus()"),
-            "Settings must replace stale AppStorage state with the live SMAppService status on appear"
-        )
-    }
-
-    func testLaunchAtLoginRevertsToActualStatusAfterUpdate() throws {
-        let source = try settingsPageSource()
-
-        XCTAssertTrue(
-            source.contains("launchAtLogin = await loginLauncher.setEnabled(requestedValue)"),
-            "The toggle must reflect the actual SMAppService status after register/unregister"
-        )
-        XCTAssertFalse(
-            source.contains(".onChange(of: launchAtLogin)"),
-            "Programmatic status synchronization must not trigger another register/unregister operation"
-        )
+        XCTAssertFalse(source.contains("launchAtLogin = loginLauncher.refreshStatus()"))
+        XCTAssertFalse(source.contains("isOn: launchAtLoginBinding"))
+        XCTAssertFalse(source.contains("isOn: $showMenuBarWidget"))
+        XCTAssertTrue(source.contains("Runs only while in use"))
     }
 
     /// Settings is opened from the pinned footer, never from the scrolling

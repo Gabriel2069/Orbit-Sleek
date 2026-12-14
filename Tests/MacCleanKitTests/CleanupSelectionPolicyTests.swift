@@ -14,8 +14,7 @@ final class CleanupSelectionPolicyTests: XCTestCase {
         let results = ScanCategory.allCases.map { result($0) }
         let selected = CleanupSelectionPolicy.safeURLs(in: results)
         XCTAssertEqual(selected, Set([ScanCategory.userCaches, .systemCaches, .userLogs, .systemLogs,
-                                      .brokenPreferences, .brokenLoginItems, .brokenDownloads,
-                                      .incompleteDownloads, .oldUpdates]
+                                      .brokenPreferences, .brokenLoginItems]
             .map { URL(filePath: "/fixture/\($0.rawValue)") }))
     }
 
@@ -53,6 +52,7 @@ final class CleanupSelectionPolicyTests: XCTestCase {
             ScanResult(category: .deletedUsers, items: cache.items),
         ] {
             let results = [cache, reviewOnly]
+            XCTAssertTrue(CleanupSelectionPolicy.initialURLs(in: results).isEmpty)
             XCTAssertTrue(CleanupSelectionPolicy.allURLs(in: results).isEmpty)
             XCTAssertTrue(CleanupSelectionPolicy.safeURLs(in: results).isEmpty)
         }
@@ -64,10 +64,9 @@ final class CleanupSelectionPolicyTests: XCTestCase {
             .flatMap { $0.items.map(\.url) })
         let initial = CleanupSelectionPolicy.initialURLs(in: results)
         XCTAssertEqual(initial, expected)
-        // These categories request review but historically start selected.
-        // Their initial state must not inherit the explicit Safe Items filter.
-        for category in [ScanCategory.malware, .trashBins, .iosDeviceBackups, .languageFiles] {
-            XCTAssertTrue(initial.contains(URL(filePath: "/fixture/\(category.rawValue)")))
+        // Sleek requires explicit review of personal data and irreversible actions.
+        for category in [ScanCategory.trashBins, .iosDeviceBackups, .languageFiles] {
+            XCTAssertFalse(initial.contains(URL(filePath: "/fixture/\(category.rawValue)")))
         }
         XCTAssertTrue(CleanupSelectionPolicy.initialURLs(in: [result(.malware, autoSelect: false)]).isEmpty)
         XCTAssertTrue(CleanupSelectionPolicy.initialURLs(in: [result(.deletedUsers)]).isEmpty)
@@ -133,7 +132,7 @@ final class CleanupSelectionPolicyTests: XCTestCase {
         let confirmed = result(.malware)
         let results = [cache, trash, confirmed]
         let initial = CleanupSelectionPolicy.initialURLs(in: results)
-        XCTAssertEqual(initial.count, 3)
+        XCTAssertEqual(initial.count, 2)
         XCTAssertTrue(CleanupSelectionPolicy.requiresReview(in: results, selection: initial))
         let safe = CleanupSelectionPolicy.safeURLs(in: results)
         XCTAssertEqual(safe, [cache.items[0].url])

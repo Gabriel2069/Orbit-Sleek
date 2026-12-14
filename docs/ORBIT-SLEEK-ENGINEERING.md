@@ -30,3 +30,5 @@ Baseline: afc252e8d7eaf641d3ae9bc65e5b7660e8603ee2 (Mac Sai fork). Preserve upst
 - Permanent cleanup rechecks item/parent identity immediately before removal, including after size traversal. This reduces but does not eliminate path API races.
 - Block inherited Sparkle installation and automatic update checks; Settings links only to the fork's release page. Remaining identity/packaging/network surface must be isolated before distribution.
 - Added policy regression tests; not yet executed on macOS.
+
+- Initial selection now excludes duplicate URLs that appear in any opt-out category. Updated affected upstream test expectations for explicit selection and foreground-only settings; added duplicate-URL regression assertion.

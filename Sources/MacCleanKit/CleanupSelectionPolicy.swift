@@ -4,8 +4,11 @@ import Foundation
 /// also respect opt-outs; review-only results remain manually selectable.
 public enum CleanupSelectionPolicy {
     public static func initialURLs(in results: [ScanResult]) -> Set<URL> {
-        Set(results.filter { $0.autoSelect && $0.category.autoSelect }
+        let blocked = Set(results.filter { !$0.autoSelect || !$0.category.autoSelect }
             .flatMap { $0.items.map(\.url) })
+        let eligible = Set(results.filter { $0.autoSelect && $0.category.autoSelect }
+            .flatMap { $0.items.map(\.url) })
+        return eligible.subtracting(blocked)
     }
 
     public static func safeURLs(in results: [ScanResult]) -> Set<URL> {

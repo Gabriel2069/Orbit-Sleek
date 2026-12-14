@@ -62,7 +62,7 @@ final class SmartScanCleanupTests: XCTestCase {
             ScanResult(category: .userCaches, items: [optedOut], autoSelect: false),
             ScanResult(category: .deletedUsers, items: [categoryOptOut]),
         ], scanDuration: 0)]
-        XCTAssertEqual(SmartScanCleanup.defaultSelection(from: modules), [confirmed.url, trash.url, backup.url])
+        XCTAssertEqual(SmartScanCleanup.defaultSelection(from: modules), [confirmed.url])
         XCTAssertTrue(CleanupSelectionPolicy.safeURLs(in: SmartScanCleanup.allResults(from: modules)).isEmpty)
     }
 
