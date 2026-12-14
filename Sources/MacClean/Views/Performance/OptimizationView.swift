@@ -42,7 +42,8 @@ struct OptimizationView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
 
-            Picker(L10n.tr("分区", "Section", "Раздел"), selection: $selectedTab) {
+            ViewThatFits(in: .horizontal) {
+                Picker(L10n.tr("分区", "Section", "Раздел"), selection: $selectedTab) {
                 Text(L10n.tr("占用资源", "Resource Hogs", "Нагрузка")).tag(0)
                 Text(L10n.tr("登录项", "Login Items", "Объекты входа")).tag(1)
                 Text(L10n.tr("启动代理", "Launch Agents", "Агенты запуска")).tag(2)
@@ -50,8 +51,21 @@ struct OptimizationView: View {
                 Text(L10n.tr("文件打开方式", "File Associations", "Связи файлов")).tag(4)
                 Text(L10n.tr("系统状态", "System Health", "Состояние системы")).tag(5)
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize(horizontal: true, vertical: false)
+
+                Picker(L10n.tr("分区", "Section", "Раздел"), selection: $selectedTab) {
+                Text(L10n.tr("占用资源", "Resource Hogs", "Нагрузка")).tag(0)
+                Text(L10n.tr("登录项", "Login Items", "Объекты входа")).tag(1)
+                Text(L10n.tr("启动代理", "Launch Agents", "Агенты запуска")).tag(2)
+                Text(L10n.tr("启动守护进程", "Launch Daemons", "Демоны запуска")).tag(3)
+                Text(L10n.tr("文件打开方式", "File Associations", "Связи файлов")).tag(4)
+                Text(L10n.tr("系统状态", "System Health", "Состояние системы")).tag(5)
+            }
+                .pickerStyle(.menu)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             .padding(.horizontal, 24)
             .padding(.bottom, 10)
 
@@ -84,6 +98,7 @@ struct OptimizationView: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
                 if removeBackgroundColors { Color.clear }
                 else { OrbitGlassSurface(radius: 19) }
@@ -131,6 +146,7 @@ struct OptimizationView: View {
                 }
             }
             .listStyle(.inset)
+            .scrollContentBackground(.hidden)
         }
     }
 

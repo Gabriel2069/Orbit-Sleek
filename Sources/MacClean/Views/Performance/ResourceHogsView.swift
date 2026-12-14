@@ -36,15 +36,19 @@ struct ResourceHogsView: View {
                 }
                 .disabled(isLoading)
 
-                Text(L10n.tr("强制退出前会要求确认", "Force Quit asks for confirmation first", "Перед принудительным завершением будет запрос"))
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
             }
             .padding(10)
             .background(OrbitGlassSurface(radius: 13))
             .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.top, 8)
+
+            Text(L10n.tr("强制退出前会要求确认", "Force Quit asks for confirmation first", "Перед принудительным завершением будет запрос"))
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
 
             Group {
                 if isLoading && rows.isEmpty {
@@ -80,8 +84,10 @@ struct ResourceHogsView: View {
                         }
                     }
                     .listStyle(.inset)
+                    .scrollContentBackground(.hidden)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .task(id: SampleKey(visible: moduleIsSelected, request: sampleRequest)) {
             guard moduleIsSelected else { return }

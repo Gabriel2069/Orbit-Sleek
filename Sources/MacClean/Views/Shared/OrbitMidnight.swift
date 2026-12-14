@@ -186,7 +186,7 @@ struct OrbitHoverFeedback: ViewModifier {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
-            .scaleEffect(reduceMotion ? 1 : (pressed ? 0.978 : 1))
+            .scaleEffect(reduceMotion ? 1 : (pressed ? 0.985 : 1))
             .opacity(pressed && enabled ? 0.86 : 1)
             .contentShape(shape)
             .onHover { inside in hovered = inside }

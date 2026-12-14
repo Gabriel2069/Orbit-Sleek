@@ -184,115 +184,101 @@ extension SidebarSection {
 public struct SidebarView: View {
     @Binding var selection: SidebarItem?
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var navigationSelection
     @State private var lastTool: [SidebarSection: SidebarItem] = [:]
 
     public init(selection: Binding<SidebarItem?>) { self._selection = selection }
 
+    private var navigationKey: String {
+        selection == .settings ? "settings" : (selection?.section.rawValue ?? "none")
+    }
+
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 10) {
-                SleekBrandMark().frame(width: 43, height: 43)
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 11) {
+                SleekBrandMark()
+                    .padding(5)
+                    .frame(width: 42, height: 42)
+                    .background(OrbitGlassSurface(radius: 11, selected: true))
                 VStack(alignment: .leading, spacing: 2) {
                     Text("ORBIT").font(.system(size: 10, weight: .semibold)).tracking(2.4)
-                        .foregroundStyle(OrbitPalette.accent(scheme))
-                    Text("Sleek").font(.system(size: 25, weight: .semibold))
+                    Text("Sleek").font(.system(size: 23, weight: .semibold))
                 }
-                Spacer(minLength: 0)
             }
-            .padding(.horizontal, 13).padding(.vertical, 18)
+            .padding(.leading, 4)
+            .padding(.bottom, 13)
             .accessibilityElement(children: .combine)
+
             ScrollView {
-                VStack(spacing: 5) {
+                VStack(alignment: .leading, spacing: 9) {
                     ForEach(SidebarSection.allCases) { section in
                         let active = selection != .settings && selection?.section == section
-                        Button {
+                        navigationRow(title: section.navigationTitle,
+                                      symbol: section.navigationTheme.orbitSymbol,
+                                      theme: section.navigationTheme, active: active) {
                             if !active { selection = lastTool[section] ?? section.items.first }
-                        } label: {
-                            SleekNavigationLabel(title: section.navigationTitle,
-                                symbol: section.navigationTheme.orbitSymbol,
-                                accent: section.navigationTheme.accent(for: scheme), active: active)
                         }
-                        .buttonStyle(SleekNavigationButtonStyle())
-                        .accessibilityAddTraits(active ? .isSelected : [])
+                    }
+                    Rectangle().fill(OrbitPalette.edge(scheme))
+                        .frame(height: 1).padding(.vertical, 7)
+                    navigationRow(title: SidebarItem.settings.title, symbol: "gearshape",
+                                  theme: .settings, active: selection == .settings) {
+                        if selection != .settings { selection = .settings }
                     }
                 }
-                .padding(.horizontal, 10)
             }
+            .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
-            Rectangle().fill(OrbitPalette.edge(scheme)).frame(height: 1).padding(.horizontal, 15)
-            Button { selection = .settings } label: {
-                SleekNavigationLabel(title: SidebarItem.settings.title, symbol: "gearshape",
-                    accent: OrbitPalette.accent(scheme), active: selection == .settings)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Orbit Midnight").font(.caption).foregroundStyle(.secondary)
+                Text("v\(SelfUpdateController.shared.installedVersion)")
+                    .font(.caption2.monospacedDigit()).foregroundStyle(.tertiary)
             }
-            .buttonStyle(SleekNavigationButtonStyle())
-            .accessibilityAddTraits(selection == .settings ? .isSelected : [])
-            .padding(.horizontal, 10).padding(.top, 8)
-            Text("v\(SelfUpdateController.shared.installedVersion)")
-                .font(.system(size: 10, design: .monospaced)).foregroundStyle(.tertiary)
-                .padding(.horizontal, 23).padding(.vertical, 12)
+            .padding(10)
         }
-        .frame(minWidth: 198, idealWidth: 220, maxHeight: .infinity, alignment: .topLeading)
+        .padding(14)
+        .frame(width: AppLanguage.current.resolved == .de ? 220 : 190)
+        .frame(maxHeight: .infinity, alignment: .topLeading)
         .background(OrbitGlassSurface(radius: 22, material: true))
-        .padding(8)
+        .animation(reduceMotion ? nil : OrbitMotion.page, value: navigationKey)
         .onChange(of: selection, initial: true) { _, item in
             if let item, item != .settings, item.isSleekAvailable { lastTool[item.section] = item }
         }
     }
-}
 
-private struct SleekNavigationLabel: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let title: String
-    let symbol: String
-    let accent: Color
-    let active: Bool
-
-    var body: some View {
-        HStack(spacing: 10) {
-            RoundedRectangle(cornerRadius: 2).fill(accent)
-                .frame(width: 3, height: 22).opacity(active ? 1 : 0)
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(LinearGradient(colors: [accent.opacity(0.25), accent.opacity(0.08)],
-                                         startPoint: .topLeading, endPoint: .bottomTrailing))
-                Image(systemName: symbol).font(.system(size: 17, weight: .medium)).foregroundStyle(accent)
-            }.frame(width: 34, height: 34)
-            Text(title).font(.system(size: 14, weight: active ? .semibold : .medium))
-                .foregroundStyle(.primary).lineLimit(2)
-            Spacer(minLength: 0)
+    private func navigationRow(title: String, symbol: String, theme: ModuleTheme,
+                               active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 9) {
+                OrbitModuleIcon(symbol: symbol, size: 27)
+                    .environment(\.sleekDomainTheme, theme)
+                Text(title).font(.system(size: 13, weight: active ? .semibold : .regular))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
+                Spacer(minLength: 0)
+                Capsule().fill(OrbitPalette.accent(scheme))
+                    .frame(width: 3, height: 17)
+                    .opacity(active ? 1 : 0)
+            }
+            .padding(7)
+            .background {
+                if active {
+                    OrbitGlassSurface(radius: 12, selected: true)
+                        .matchedGeometryEffect(id: "orbit-navigation", in: navigationSelection)
+                }
+            }
+            .contentShape(Rectangle())
         }
-        .padding(.horizontal, 8).frame(minHeight: 49)
-        .background {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(LinearGradient(colors: [accent.opacity(0.20), accent.opacity(0.055)],
-                                     startPoint: .leading, endPoint: .trailing))
-                .opacity(active ? 1 : 0)
-        }
-        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(accent.opacity(active ? 0.40 : 0), lineWidth: 1) }
-        .contentShape(RoundedRectangle(cornerRadius: 12))
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: active)
+        .buttonStyle(OrbitCardButtonStyle(radius: 12))
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 }
 
-// No scaling or row expansion: stable text and hit targets.
+// Preserve this style for the existing secondary domain navigation.
 struct SleekNavigationButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.modifier(SleekNavigationHover(pressed: configuration.isPressed))
-    }
-}
-private struct SleekNavigationHover: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.isEnabled) private var enabled
-    @State private var hovered = false
-    let pressed: Bool
-    func body(content: Content) -> some View {
-        content.overlay {
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.primary.opacity(enabled ? (pressed ? 0.10 : hovered ? 0.055 : 0) : 0))
-                .allowsHitTesting(false).accessibilityHidden(true)
-        }
-        .onHover { hovered = $0 }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.13), value: hovered)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.09), value: pressed)
+        configuration.label.modifier(OrbitHoverFeedback(radius: 10, pressed: configuration.isPressed))
     }
 }

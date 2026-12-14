@@ -46,7 +46,7 @@ struct SystemHealthView: View {
                                    fraction: s.memoryTotal > 0 ? Double(s.memoryUsed) / Double(s.memoryTotal) : nil)
                         metricCard(label: L10n.tr("电池", "Battery", "Батарея"), symbol: "battery.75percent", fraction: s.batteryLevel)
                     }
-                    Grid(alignment: .leading, horizontalSpacing: 24, verticalSpacing: 12) {
+                    VStack(alignment: .leading, spacing: 12) {
                         row("CPU", percent(s.cpuUsage))
                         row("GPU", percent(s.gpuUsage))
                         row(L10n.tr("内存", "Memory", "Память"), s.memoryUsed > 0 ? "\(bytes(s.memoryUsed)) / \(bytes(s.memoryTotal))" : unavailable)
@@ -67,7 +67,8 @@ struct SystemHealthView: View {
                 Text(L10n.tr("按需采样，不进行持续监控。", "On-demand sampling; no continuous monitoring.", "Выборка по запросу, без постоянного мониторинга."))
                     .font(.caption).foregroundStyle(.secondary)
             }
-            .padding(24)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .task(id: SampleKey(visible: visible, request: request)) {
             guard visible else { busy = false; return }
@@ -102,9 +103,18 @@ struct SystemHealthView: View {
         .background(OrbitGlassSurface(radius: 19))
     }
     private func row(_ label: String, _ value: String) -> some View {
-        GridRow {
-            Text(label).foregroundStyle(.secondary)
-            Text(value).monospacedDigit()
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                Text(label).foregroundStyle(.secondary).fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 8)
+                Text(value).monospacedDigit().fixedSize(horizontal: true, vertical: false)
+            }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(label).foregroundStyle(.secondary)
+                Text(value).monospacedDigit()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
     private var unavailable: String { L10n.tr("不可用", "Unavailable", "Недоступно") }

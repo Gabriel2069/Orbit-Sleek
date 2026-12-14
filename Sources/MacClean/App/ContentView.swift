@@ -19,9 +19,8 @@ struct ContentView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Right-to-left applies inside the sidebar and the module panes, not to
-    /// the NavigationSplitView itself: its AppKit split view always lays out
-    /// left to right, and a mirrored SwiftUI frame on top of it pushed the
-    /// sidebar out of the window once the window was resized.
+    /// the outer window shell: keep the fixed sidebar on the left
+    /// while individual panes respect the selected language.
     private var contentDirection: LayoutDirection {
         AppLanguage.current.isRightToLeft ? .rightToLeft : .leftToRight
     }
@@ -29,57 +28,64 @@ struct ContentView: View {
     var body: some View {
         @Bindable var state = appState
 
-        NavigationSplitView {
+        // Click's fixed floating sidebar + independent detail surface.
+        // Native Window/title bar remain; only the nested split layout is removed.
+        HStack(spacing: 0) {
             SidebarView(selection: $state.selectedSidebarItem)
-                // The sidebar is the app's primary navigation and is always
-                // shown, so the toolbar's collapse-sidebar button is just
-                // dead weight (#21.4). Remove it.
-                .toolbar(removing: .sidebarToggle)
                 .environment(\.layoutDirection, contentDirection)
-        } detail: {
-            ZStack {
-                if let item = appState.selectedSidebarItem {
-                    GradientBackgroundView(theme: item.theme)
-                        .ignoresSafeArea()
-                        .allowsHitTesting(false)
-                }
+                .padding(12)
 
+            GeometryReader { detail in
                 VStack(spacing: 8) {
                     if let current = appState.selectedSidebarItem, current != .settings, current.section != .main {
                         SleekDomainToolbar(selection: $state.selectedSidebarItem, section: current.section)
                             .id(current.section)
                     }
-                    ZStack {
-                // Keep every visited module view alive across tab switches:
-                // show the selected one, hide (don't tear down) the rest.
-                ForEach(SidebarItem.allCases, id: \.self) { item in
-                    // Render if currently selected (so the first frame is never
-                    // blank) or previously visited (kept alive in the background).
-                    if visited.contains(item) || item == appState.selectedSidebarItem {
-                        let isSelected = item == appState.selectedSidebarItem
-                        moduleView(for: item)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .opacity(isSelected ? 1 : 0)
-                            .allowsHitTesting(isSelected)
-                            .accessibilityHidden(!isSelected)
-                            .zIndex(isSelected ? 1 : 0)
-                            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isSelected)
-                            .environment(\.moduleIsSelected, isSelected)
-                            .environment(\.sleekDomainTheme, item.theme)
-                            .tint(item.theme.accent(for: scheme))
+
+                    // Explicitly constrain EVERY retained pane to the visible
+                    // viewport. Opacity alone does not remove a hidden view's
+                    // minimum-size demand from a ZStack.
+                    GeometryReader { pane in
+                        ZStack(alignment: .topLeading) {
+                            ForEach(SidebarItem.allCases, id: \.self) { item in
+                                if visited.contains(item) || item == appState.selectedSidebarItem {
+                                    let isSelected = item == appState.selectedSidebarItem
+                                    moduleView(for: item)
+                                        .frame(width: max(0, pane.size.width), height: max(0, pane.size.height))
+                                        .clipped()
+                                        .opacity(isSelected ? 1 : 0)
+                                        .offset(y: isSelected || reduceMotion ? 0 : 7)
+                                        .allowsHitTesting(isSelected)
+                                        .accessibilityHidden(!isSelected)
+                                        .zIndex(isSelected ? 1 : 0)
+                                        .animation(reduceMotion ? nil : OrbitMotion.page, value: isSelected)
+                                        .environment(\.moduleIsSelected, isSelected)
+                                        .environment(\.sleekDomainTheme, item.theme)
+                                        .tint(item.theme.accent(for: scheme))
+                                }
+                            }
+
+                            if appState.selectedSidebarItem == nil {
+                                Text(L10n.tr("请从侧边栏选择一个模块", "Select a module from the sidebar", "Выберите модуль на боковой панели"))
+                                    .foregroundStyle(.secondary)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            }
+                        }
+                        .frame(width: max(0, pane.size.width), height: max(0, pane.size.height))
+                        .clipped()
                     }
                 }
-
-                if appState.selectedSidebarItem == nil {
-                    Text(L10n.tr("请从侧边栏选择一个模块", "Select a module from the sidebar", "Выберите модуль на боковой панели"))
-                        .foregroundStyle(.secondary)
-                }
-
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+                .frame(width: max(0, detail.size.width), height: max(0, detail.size.height))
+                .clipped()
             }
             .environment(\.layoutDirection, contentDirection)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .background {
+            // One continuous field, not two independently sized split panes.
+            GradientBackgroundView(theme: appState.selectedSidebarItem?.theme ?? .smartScan)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
         }
         .tint(OrbitPalette.accent(scheme))
         .disabled(selfUpdater.isPreparingInstallation)
