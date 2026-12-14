@@ -23,6 +23,8 @@ jobs:
           bash scripts/check-version-sync.sh
           bash -n scripts/build-dmg.sh
           python3 scripts/test-network-surface.py
+      - name: Generate approved Orbit Sleek icon
+        run: bash scripts/build-icon.sh
       - name: Compile and test
         run: swift test
       - name: Build ad-hoc signed Apple Silicon DMG

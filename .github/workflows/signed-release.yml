@@ -49,6 +49,8 @@ jobs:
         run: |
           python3 scripts/test-update-configuration.py
           python3 scripts/test-network-surface.py
+      - name: Generate approved Orbit Sleek icon
+        run: bash scripts/build-icon.sh
       - name: Compile and test
         run: swift test
       - name: Verify Sparkle signing tools and signed feed policy

@@ -18,13 +18,13 @@ final class AppIconTests: XCTestCase {
     /// Every representation in the shipped .icns, plus the README icon.
     private func iconImages() throws -> [(name: String, image: CGImage)] {
         var images: [(String, CGImage)] = []
-        let icns = repoRoot.appending(path: "Resources/AppIcon.icns")
+        let icns = repoRoot.appending(path: ".build/orbit-sleek-branding/AppIcon.icns")
         let source = try XCTUnwrap(CGImageSourceCreateWithURL(icns as CFURL, nil), "AppIcon.icns is missing")
         for index in 0..<CGImageSourceGetCount(source) {
             let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, index, nil))
             images.append(("AppIcon.icns #\(index) (\(image.width)px)", image))
         }
-        let readmeIcon = repoRoot.appending(path: "assets/app_icon.png")
+        let readmeIcon = repoRoot.appending(path: ".build/orbit-sleek-branding/app_icon.png")
         let png = try XCTUnwrap(CGImageSourceCreateWithURL(readmeIcon as CFURL, nil), "assets/app_icon.png is missing")
         images.append(("assets/app_icon.png", try XCTUnwrap(CGImageSourceCreateImageAtIndex(png, 0, nil))))
         return images
@@ -54,9 +54,21 @@ final class AppIconTests: XCTestCase {
         }
     }
 
-    func testIconBodyIsOpaque() throws {
+    func testIconHasOpaqueMarkAndTransparentInterior() throws {
         for (name, image) in try iconImages() {
-            XCTAssertEqual(alpha(of: image, x: image.width / 2, y: image.height / 2), 255, "\(name): center is not opaque")
+            // The approved mark is deliberately open, not a solid app tile.
+            XCTAssertLessThan(alpha(of: image, x: image.width / 2, y: image.height / 2), 128, "\(name): center should remain open")
+            let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+            let side = image.width
+            var pixels = [UInt8](repeating: 0, count: side * image.height * 4)
+            let ctx = try XCTUnwrap(CGContext(data: &pixels, width: side, height: image.height,
+                                             bitsPerComponent: 8, bytesPerRow: side * 4, space: space,
+                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            ctx.draw(image, in: CGRect(x: 0, y: 0, width: side, height: image.height))
+            let coverage = Double(stride(from: 3, to: pixels.count, by: 4).filter { pixels[$0] > 128 }.count)
+                         / Double(side * image.height)
+            XCTAssertGreaterThan(coverage, 0.035, "\(name): mark is missing")
+            XCTAssertLessThan(coverage, 0.35, "\(name): an unintended opaque tile is present")
         }
     }
 }

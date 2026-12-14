@@ -39,6 +39,8 @@ jobs:
       - name: Verify network surface (inspect the built binary)
         run: bash scripts/check-network-surface.sh "$(swift build --show-bin-path)/MacClean"
 
+      - name: Generate approved Orbit Sleek icon
+        run: bash scripts/build-icon.sh
       - name: Run Tests (XCTest with code coverage)
         run: swift test --enable-code-coverage
 

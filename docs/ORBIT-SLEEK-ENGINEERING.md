@@ -59,3 +59,8 @@ Baseline: afc252e8d7eaf641d3ae9bc65e5b7660e8603ee2 (Mac Sai fork). Preserve upst
 ## 1.33.3 distribution correction
 - 1.33.2 signing configuration preflight succeeded (run 49196668612), but the release job attempted cryptographic fixtures before SwiftPM resolved the Sparkle binary tools. No signed release was published.
 - Fixed dependency ordering: compile and test before cryptographic fixtures; explicitly require both Sparkle command-line tools. Added fallback upload of the signed verified DMG, digest and feed from a visible directory, and readback of public release inventory. Security checks remain mandatory; no unsigned substitute. Version bumped to 1.33.3 to preserve release immutability and trigger the existing main-branch release policy. No visual changes or additional paid services.
+
+## Orbit Sleek symbol · 1.33.4
+- User approved the vector symbol and authorized publication. Original SVGs preserved under branding/orbit-sleek. Orbit Deck blue #6688B8; open monitor, orbit and sparkle; transparent canvas, no tile.
+- Native CoreGraphics build renderer reads the approved SVG paths; iconutil creates ICNS. Packaging includes the new ICNS and adaptive SVG. Legacy upstream binaries retained as historical files but no longer used by the shipping packager. Updated icon tests to expect the approved open silhouette instead of an opaque center.
+- Only brand assets and packaging changed; no cleanup logic, updater trust, or broader UI redesign changes. Signed 1.33.4 release triggered via version bump; Mac runner and real installed update evidence pending.

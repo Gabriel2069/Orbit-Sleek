@@ -195,9 +195,9 @@ fi
 mkdir -p "${APP_BUNDLE}/Contents/Frameworks"
 ditto "$SPARKLE_SOURCE" "${APP_BUNDLE}/Contents/Frameworks/Sparkle.framework"
 
-if [ -f "Resources/AppIcon.icns" ]; then
-    cp "Resources/AppIcon.icns" "${APP_BUNDLE}/Contents/Resources/"
-fi
+bash scripts/build-icon.sh
+cp ".build/orbit-sleek-branding/AppIcon.icns" "${APP_BUNDLE}/Contents/Resources/AppIcon.icns"
+cp "branding/orbit-sleek/symbol.svg" "${APP_BUNDLE}/Contents/Resources/OrbitSleekSymbol.svg"
 
 # Sleek has no bundled login-item monitor.
 
