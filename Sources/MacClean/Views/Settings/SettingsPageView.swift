@@ -59,8 +59,8 @@ struct SettingsPageView: View {
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
-        .frame(maxWidth: 740)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, 12)
         .onAppear {
             keptLanguages = LanguagePreferences.userKept
             selectable = LanguagePreferences.selectableLanguages()
@@ -99,8 +99,20 @@ struct SettingsPageView: View {
                 Toggle(L10n.tr("自动下载并安装更新", "Automatically download and install updates", "Автоматически загружать и устанавливать обновления"),
                        isOn: Binding(get: { selfUpdater.automaticDownloads }, set: { selfUpdater.setAutomaticDownloads($0) }))
                     .disabled(!selfUpdater.automaticChecks)
+                if let lastCheck = selfUpdater.lastCheckDate {
+                    HStack {
+                        Text(L10n.tr("上次检查", "Last checked", "Последняя проверка"))
+                        Spacer()
+                        Text(lastCheck.formatted(date: .abbreviated, time: .shortened))
+                            .foregroundStyle(.secondary).monospacedDigit()
+                    }
+                }
                 if let message = selfUpdater.lastError {
                     Text(message).font(.caption).foregroundStyle(.secondary)
+                }
+                if selfUpdater.automaticChecks {
+                    Text(L10n.tr("启动时和运行期间检查更新。下载后的更新可在退出时安装。", "Checks on launch and periodically while open. Downloaded updates can install when you quit.", "Проверка при запуске и во время работы. Загруженные обновления могут установиться при выходе."))
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 if selfUpdater.canRetryInstallation {
                     Button(L10n.tr("重试安装", "Retry Installation", "Повторить установку")) { selfUpdater.retryInstallation() }

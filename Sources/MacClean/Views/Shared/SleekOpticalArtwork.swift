@@ -59,6 +59,7 @@ struct SleekOpticalArtwork: View {
     @Environment(\.colorScheme) private var scheme
     let theme: ModuleTheme
     var magnification: CGFloat = 1
+    var illuminated: Bool = false
 
     private var metal: LinearGradient {
         LinearGradient(stops: [
@@ -89,25 +90,68 @@ struct SleekOpticalArtwork: View {
         .allowsHitTesting(false)
     }
     private var monitor: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 13).fill(metal)
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(LinearGradient(colors: [Color(red: 0.23, green: 0.32, blue: 0.45), Color(red: 0.045, green: 0.065, blue: 0.11)], startPoint: .topLeading, endPoint: .bottomTrailing)).padding(3)
-                RoundedRectangle(cornerRadius: 10).strokeBorder(Color.white.opacity(0.32), lineWidth: 1).padding(3)
-                VStack(spacing: 7) {
-                    ZStack {
-                        Circle().fill(Color.white.opacity(0.06))
-                        Circle().strokeBorder(Color(red: 0.655, green: 0.788, blue: 0.965).opacity(0.4), lineWidth: 1)
-                        Image(systemName: "sparkle.magnifyingglass").font(.system(size: 29, weight: .medium))
-                            .foregroundStyle(Color(red: 0.79, green: 0.87, blue: 0.99))
-                    }.frame(width: 57, height: 57)
-                    Capsule().fill(Color.white.opacity(0.17)).frame(width: 44, height: 3)
-                }
-            }.frame(width: 151, height: 101)
-            TrapezoidStand().fill(metal).frame(width: 36, height: 13)
-            Capsule().fill(metal).frame(width: 66, height: 5)
-        }.shadow(color: .black.opacity(0.22), radius: 9, x: 0, y: 6)
+        ZStack {
+            // Two thin optical orbits with a discrete highlight; illustration only.
+            Ellipse().stroke(OrbitPalette.accent(scheme).opacity(0.20), lineWidth: 0.7)
+                .frame(width: 198, height: 67).rotationEffect(.degrees(-24))
+            Ellipse().trim(from: 0.06, to: 0.40)
+                .stroke(LinearGradient(colors: [.clear, OrbitPalette.accent(scheme), .clear], startPoint: .leading, endPoint: .trailing),
+                        style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                .frame(width: 198, height: 67).rotationEffect(.degrees(illuminated ? -13 : -24))
+            VStack(spacing: 0) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 13).fill(metal)
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(LinearGradient(colors: [Color(red: 0.23, green: 0.32, blue: 0.45),
+                                                     Color(red: 0.045, green: 0.065, blue: 0.11)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing)).padding(3)
+                    RoundedRectangle(cornerRadius: 10).strokeBorder(Color.white.opacity(0.32), lineWidth: 1).padding(3)
+                    HStack(spacing: 9) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            ForEach(0..<3) { i in
+                                HStack(spacing: 3) {
+                                    Circle().fill(Color.white.opacity(i == 0 ? 0.65 : 0.22)).frame(width: 3, height: 3)
+                                    Capsule().fill(Color.white.opacity(i == 0 ? 0.42 : 0.15)).frame(width: 17, height: 2)
+                                }
+                            }
+                        }
+                        ZStack {
+                            Circle().fill(Color.white.opacity(0.07))
+                            Circle().strokeBorder(Color.white.opacity(0.24), lineWidth: 0.8).padding(3)
+                            Circle().trim(from: 0.04, to: 0.70)
+                                .stroke(LinearGradient(colors: [Color(red: 0.40, green: 0.59, blue: 0.84), .white],
+                                                       startPoint: .bottomLeading, endPoint: .topTrailing),
+                                        style: StrokeStyle(lineWidth: 2.1, lineCap: .round))
+                                .rotationEffect(.degrees(illuminated ? 25 : -70))
+                                .padding(8)
+                            Image(systemName: "sparkle.magnifyingglass")
+                                .font(.system(size: 24, weight: .medium))
+                                .foregroundStyle(Color(red: 0.79, green: 0.87, blue: 0.99))
+                        }.frame(width: 60, height: 60)
+                    }
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(LinearGradient(colors: [Color.white.opacity(illuminated ? 0.16 : 0.04), .clear, .clear],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing)).padding(3)
+                }.frame(width: 151, height: 101)
+                TrapezoidStand().fill(metal).frame(width: 36, height: 13)
+                Capsule().fill(metal).frame(width: 66, height: 5)
+            }.rotationEffect(.degrees(-4))
+            floatingTile("sparkles", offset: CGSize(width: 77, height: -47))
+            floatingTile("externaldrive", offset: CGSize(width: -77, height: 40))
+        }
+        .shadow(color: .black.opacity(0.22), radius: 9, x: 0, y: 6)
+    }
+
+    private func floatingTile(_ symbol: String, offset: CGSize) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 8).fill(metal)
+            RoundedRectangle(cornerRadius: 7).fill(face).padding(1.3)
+            Image(systemName: symbol).font(.system(size: 13, weight: .medium))
+                .foregroundStyle(OrbitPalette.accent(scheme))
+        }
+        .frame(width: 30, height: 30)
+        .rotationEffect(.degrees(offset.width > 0 ? 10 : -10))
+        .offset(x: offset.width, y: offset.height + (illuminated ? -4 : 0))
     }
     // A family of static objects, not a set of identical pictogram tiles.
     private var face: LinearGradient {
@@ -245,6 +289,7 @@ struct SleekScanHero: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.moduleIsSelected) private var visible
+    @Environment(\.sleekViewport) private var viewport
     @State private var hovered = false
     @State private var revealed = false
     let title: String
@@ -253,19 +298,24 @@ struct SleekScanHero: View {
     let actionTitle: String
     let action: () -> Void
 
+    private var wideScale: CGFloat {
+        min(2.65, max(1.25, (viewport.width - 110) / 450))
+    }
+    private var wide: Bool { viewport.width >= 880 }
+
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 26) {
+            HStack(alignment: .center, spacing: wide ? 42 : 20) {
                 copy
-                artwork(scale: 1.60)
+                artwork(scale: wideScale)
             }
             VStack(alignment: .leading, spacing: 20) {
-                artwork(scale: 1.35).frame(maxWidth: .infinity)
+                artwork(scale: min(1.85, max(1.15, (viewport.width - 140) / 300))).frame(maxWidth: .infinity)
                 copy
             }
         }
-        .padding(30)
-        .frame(maxWidth: 860, alignment: .leading)
+        .padding(wide ? 38 : 26)
+        .frame(maxWidth: .infinity, minHeight: wide ? min(580, max(300, viewport.height * 0.55)) : nil, alignment: .leading)
         .background {
             ZStack {
                 OrbitGlassSurface(radius: 30, material: true)
@@ -289,7 +339,7 @@ struct SleekScanHero: View {
     }
 
     private func artwork(scale: CGFloat) -> some View {
-        SleekOpticalArtwork(theme: theme, magnification: scale)
+        SleekOpticalArtwork(theme: theme, magnification: scale, illuminated: hovered || revealed)
             .scaleEffect(reduceMotion ? 1 : (hovered ? 1.035 : (revealed ? 1 : 0.94)))
             .rotationEffect(.degrees(reduceMotion ? 0 : (hovered ? 1.5 : (revealed ? 0 : -4))))
             .offset(y: reduceMotion ? 0 : (hovered ? -5 : (revealed ? 0 : 10)))
@@ -301,10 +351,10 @@ struct SleekScanHero: View {
         VStack(alignment: .leading, spacing: 15) {
             OrbitModuleIcon(symbol: theme.orbitSymbol, size: 48)
             Text(title)
-                .font(.system(size: 36, weight: .semibold))
+                .font(.system(size: wide ? 44 : 34, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
             Text(subtitle)
-                .font(.system(size: 15))
+                .font(.system(size: wide ? 17 : 15))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: action) {

@@ -85,18 +85,30 @@ final class SelfUpdateController: NSObject, SPUUpdaterDelegate {
         ]
         do {
             try updater.start()
+            // The previous 24-hour default was inappropriate for frequent Orbit releases.
+            // Sparkle owns the schedule; do not add another timer or a resident service.
+            updater.updateCheckInterval = 900
+            updater.sendsSystemProfile = false
+            // Sparkle documents this immediate, non-interactive launch check.
+            // Respect the user's automatic-check preference.
+            if updater.automaticallyChecksForUpdates {
+                updater.checkForUpdatesInBackground()
+            }
         } catch {
             lastError = error.localizedDescription
+            // Allow an explicit retry instead of leaving a permanently disabled updater.
+            started = false
+            observations.removeAll()
+            self.updater = nil
         }
-        updater.sendsSystemProfile = false
         refreshState()
     }
 
     func checkForUpdates() {
         start()
-        guard canCheckForUpdates else { return }
+        guard let updater, updater.canCheckForUpdates else { return }
         lastError = nil
-        updater?.checkForUpdates()
+        updater.checkForUpdates()
     }
 
     func setAutomaticChecks(_ enabled: Bool) {
@@ -214,6 +226,7 @@ final class SelfUpdateController: NSObject, SPUUpdaterDelegate {
 
     func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck,
                  error: (any Error)?) {
+        if error == nil { lastError = nil }
         refreshState()
     }
 

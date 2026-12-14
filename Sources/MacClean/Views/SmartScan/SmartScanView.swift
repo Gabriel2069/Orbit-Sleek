@@ -122,29 +122,41 @@ struct SmartScanView: View {
                     actionTitle: L10n.tr("扫描", "Scan", "Сканировать"),
                     action: startScan
                 )
-                HStack(spacing: 12) {
-                    overviewTile(symbol: "trash.circle", title: L10n.tr("清理", "Cleanup", "Очистка"), detail: L10n.tr("系统垃圾与残留文件", "Junk and leftover files", "Мусор и остаточные файлы"))
-                    overviewTile(symbol: "gauge.with.dots.needle.67percent", title: L10n.tr("加速", "Speed", "Ускорение"), detail: L10n.tr("优化与系统维护", "Optimization and maintenance", "Оптимизация и обслуживание"))
-                    overviewTile(symbol: "doc.richtext", title: L10n.tr("文件", "Files", "Файлы"), detail: L10n.tr("大文件与旧文件", "Large and old files", "Большие и старые файлы"))
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 14) {
+                    overviewTile(symbol: "trash.circle", title: L10n.tr("清理", "Cleanup", "Очистка"), target: .systemJunk, detail: L10n.tr("系统垃圾与残留文件", "Junk and leftover files", "Мусор и остаточные файлы"))
+                    overviewTile(symbol: "gauge.with.dots.needle.67percent", title: L10n.tr("加速", "Speed", "Ускорение"), target: .optimization, detail: L10n.tr("优化与系统维护", "Optimization and maintenance", "Оптимизация и обслуживание"))
+                    overviewTile(symbol: "doc.richtext", title: L10n.tr("文件", "Files", "Файлы"), target: .spaceLens, detail: L10n.tr("大文件与旧文件", "Large and old files", "Большие и старые файлы"))
                 }
-                .frame(maxWidth: 860)
+                .frame(maxWidth: .infinity)
                 Spacer(minLength: 18)
             }
             .padding(.horizontal, 24)
         }
     }
 
-    private func overviewTile(symbol: String, title: String, detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            OrbitModuleIcon(symbol: symbol, size: 44)
-            Text(title).font(.system(size: 16, weight: .semibold))
-                .fixedSize(horizontal: false, vertical: true)
-            Text(detail).font(.system(size: 13)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+    private func overviewTile(symbol: String, title: String, target: SidebarItem, detail: String) -> some View {
+        Button {
+            appState.selectedSidebarItem = target
+        } label: {
+            VStack(alignment: .leading, spacing: 13) {
+                HStack {
+                    OrbitModuleIcon(symbol: symbol, size: 50)
+                    Spacer(minLength: 0)
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(OrbitPalette.accent(orbitScheme))
+                }
+                Text(title).font(.system(size: 19, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(detail).font(.system(size: 14)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, minHeight: 158, alignment: .topLeading)
+            .background(OrbitGlassSurface(radius: 23))
         }
-        .padding(17)
-        .frame(maxWidth: .infinity, minHeight: 126, alignment: .topLeading)
-        .background(OrbitGlassSurface(radius: 19))
+        .buttonStyle(OrbitCardButtonStyle(radius: 23))
     }
 
     // MARK: - Scanning (redesigned)

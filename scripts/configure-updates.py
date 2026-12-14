@@ -31,7 +31,8 @@ def configuration(environment):
         "SUEnableSystemProfiling": False,
         "SUEnableJavaScript": False,
         "SUEnableAutomaticChecks": True,
-        "SUScheduledCheckInterval": 86400,
+        "SUScheduledCheckInterval": 900,
+        "SUScheduledImpatientCheckInterval": 1800,
         "SUAutomaticallyUpdate": True,
         "SUShowReleaseNotes": True,
     }

@@ -26,7 +26,8 @@ class ConfigurationTests(unittest.TestCase):
         self.assertTrue(config["SUVerifyUpdateBeforeExtraction"])
         self.assertEqual(config["SUSignedFeedFailureExpirationInterval"], 0)
         self.assertTrue(config["SUEnableAutomaticChecks"])
-        self.assertEqual(config["SUScheduledCheckInterval"], 86400)
+        self.assertEqual(config["SUScheduledCheckInterval"], 900)
+        self.assertEqual(config["SUScheduledImpatientCheckInterval"], 1800)
         self.assertTrue(config["SUAutomaticallyUpdate"])
         self.assertFalse(config["SUEnableSystemProfiling"])
 
