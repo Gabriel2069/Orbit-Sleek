@@ -8,32 +8,28 @@ struct SleekBrandMark: View {
             let side = min(size.width, size.height)
             let transform = CGAffineTransform(scaleX: side / 100, y: side / 100)
             var p = Path()
-            p.move(to: CGPoint(x: 59, y: 25))
-            p.addLine(to: CGPoint(x: 27, y: 25))
-            p.addQuadCurve(to: CGPoint(x: 18, y: 34), control: CGPoint(x: 18, y: 25))
-            p.addLine(to: CGPoint(x: 18, y: 46))
-            p.move(to: CGPoint(x: 23, y: 75))
-            p.addQuadCurve(to: CGPoint(x: 31, y: 79), control: CGPoint(x: 25, y: 79))
-            p.addLine(to: CGPoint(x: 73, y: 79))
-            p.addQuadCurve(to: CGPoint(x: 82, y: 70), control: CGPoint(x: 82, y: 79))
-            p.addLine(to: CGPoint(x: 82, y: 57))
-            p.move(to: CGPoint(x: 50, y: 79))
-            p.addLine(to: CGPoint(x: 50, y: 90))
-            p.move(to: CGPoint(x: 36, y: 90))
-            p.addLine(to: CGPoint(x: 64, y: 90))
-            p.move(to: CGPoint(x: 10, y: 54))
-            p.addCurve(to: CGPoint(x: 16, y: 65), control1: CGPoint(x: 4, y: 61), control2: CGPoint(x: 6, y: 65))
-            p.addCurve(to: CGPoint(x: 89, y: 37), control1: CGPoint(x: 37, y: 65), control2: CGPoint(x: 71, y: 51))
+            p.move(to: CGPoint(x: 13, y: 56))
+            p.addLine(to: CGPoint(x: 13, y: 31))
+            p.addQuadCurve(to: CGPoint(x: 27, y: 17), control: CGPoint(x: 13, y: 17))
+            p.addLine(to: CGPoint(x: 55, y: 17))
+            p.move(to: CGPoint(x: 87, y: 40))
+            p.addLine(to: CGPoint(x: 87, y: 57))
+            p.addQuadCurve(to: CGPoint(x: 73, y: 71), control: CGPoint(x: 87, y: 71))
+            p.addLine(to: CGPoint(x: 27, y: 71))
+            p.move(to: CGPoint(x: 50, y: 71)); p.addLine(to: CGPoint(x: 50, y: 87))
+            p.move(to: CGPoint(x: 37, y: 87)); p.addLine(to: CGPoint(x: 63, y: 87))
             var spark = Path()
-            spark.move(to: CGPoint(x: 81, y: 7))
-            spark.addCurve(to: CGPoint(x: 94, y: 20), control1: CGPoint(x: 83, y: 14.5), control2: CGPoint(x: 86.5, y: 18))
-            spark.addCurve(to: CGPoint(x: 81, y: 33), control1: CGPoint(x: 86.5, y: 22), control2: CGPoint(x: 83, y: 25.5))
-            spark.addCurve(to: CGPoint(x: 68, y: 20), control1: CGPoint(x: 79, y: 25.5), control2: CGPoint(x: 75.5, y: 22))
-            spark.addCurve(to: CGPoint(x: 81, y: 7), control1: CGPoint(x: 75.5, y: 18), control2: CGPoint(x: 79, y: 14.5))
+            spark.move(to: CGPoint(x: 78, y: 4))
+            spark.addCurve(to: CGPoint(x: 91, y: 17), control1: CGPoint(x: 80.21, y: 12.45), control2: CGPoint(x: 82.55, y: 14.79))
+            spark.addCurve(to: CGPoint(x: 78, y: 30), control1: CGPoint(x: 82.55, y: 19.21), control2: CGPoint(x: 80.21, y: 21.55))
+            spark.addCurve(to: CGPoint(x: 65, y: 17), control1: CGPoint(x: 75.79, y: 21.55), control2: CGPoint(x: 73.45, y: 19.21))
+            spark.addCurve(to: CGPoint(x: 78, y: 4), control1: CGPoint(x: 73.45, y: 14.79), control2: CGPoint(x: 75.79, y: 12.45))
             spark.closeSubpath()
-            let tint = OrbitPalette.accent(scheme)
-            context.stroke(p.applying(transform), with: .color(tint), style: StrokeStyle(lineWidth: side * 0.085, lineCap: .round, lineJoin: .round))
-            context.fill(spark.applying(transform), with: .color(tint))
+            let gradient = GraphicsContext.Shading.linearGradient(
+                Gradient(colors: [Color(red: 0.659, green: 0.820, blue: 1), Color(red: 0.239, green: 0.388, blue: 0.651)]),
+                startPoint: .zero, endPoint: CGPoint(x: side, y: side))
+            context.stroke(p.applying(transform), with: gradient, style: StrokeStyle(lineWidth: side * 0.12, lineCap: .round, lineJoin: .round))
+            context.fill(spark.applying(transform), with: gradient)
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)
@@ -92,10 +88,10 @@ struct SleekOpticalArtwork: View {
     private var monitor: some View {
         ZStack {
             // Two thin optical orbits with a discrete highlight; illustration only.
-            Ellipse().stroke(OrbitPalette.accent(scheme).opacity(0.20), lineWidth: 0.7)
+            Ellipse().stroke(theme.accent(for: scheme).opacity(0.20), lineWidth: 0.7)
                 .frame(width: 198, height: 67).rotationEffect(.degrees(-24))
             Ellipse().trim(from: 0.06, to: 0.40)
-                .stroke(LinearGradient(colors: [.clear, OrbitPalette.accent(scheme), .clear], startPoint: .leading, endPoint: .trailing),
+                .stroke(LinearGradient(colors: [.clear, theme.accent(for: scheme), .clear], startPoint: .leading, endPoint: .trailing),
                         style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
                 .frame(width: 198, height: 67).rotationEffect(.degrees(illuminated ? -13 : -24))
             VStack(spacing: 0) {
@@ -147,7 +143,7 @@ struct SleekOpticalArtwork: View {
             RoundedRectangle(cornerRadius: 8).fill(metal)
             RoundedRectangle(cornerRadius: 7).fill(face).padding(1.3)
             Image(systemName: symbol).font(.system(size: 13, weight: .medium))
-                .foregroundStyle(OrbitPalette.accent(scheme))
+                .foregroundStyle(theme.accent(for: scheme))
         }
         .frame(width: 30, height: 30)
         .rotationEffect(.degrees(offset.width > 0 ? 10 : -10))
@@ -165,13 +161,13 @@ struct SleekOpticalArtwork: View {
             RoundedRectangle(cornerRadius: 12).fill(face).frame(width: 77, height: 75)
             HStack(spacing: 12) {
                 ForEach(0..<3) { _ in
-                    Capsule().fill(OrbitPalette.accent(scheme).opacity(0.56)).frame(width: 3, height: 38)
+                    Capsule().fill(theme.accent(for: scheme).opacity(0.56)).frame(width: 3, height: 38)
                 }
             }
             Capsule().fill(metal).frame(width: 100, height: 13).offset(y: -43)
             Capsule().fill(metal).frame(width: 28, height: 9).offset(y: -52)
             Image(systemName: "sparkle").font(.system(size: 23, weight: .medium))
-                .foregroundStyle(OrbitPalette.accent(scheme)).offset(x: 57, y: -30)
+                .foregroundStyle(theme.accent(for: scheme)).offset(x: 57, y: -30)
         }.rotationEffect(.degrees(-9))
             .shadow(color: .black.opacity(0.22), radius: 8, x: 0, y: 5)
     }
@@ -180,7 +176,7 @@ struct SleekOpticalArtwork: View {
         ZStack {
             SleekShieldShape().fill(metal).frame(width: 106, height: 121)
             SleekShieldShape().fill(face).frame(width: 98, height: 112)
-            SleekShieldShape().stroke(OrbitPalette.accent(scheme).opacity(0.30), lineWidth: 1).frame(width: 91, height: 104)
+            SleekShieldShape().stroke(theme.accent(for: scheme).opacity(0.30), lineWidth: 1).frame(width: 91, height: 104)
             VStack(spacing: 0) {
                 RoundedRectangle(cornerRadius: 10).stroke(metal, lineWidth: 5).frame(width: 27, height: 27)
                 RoundedRectangle(cornerRadius: 7).fill(metal).frame(width: 39, height: 28).offset(y: -7)
@@ -194,9 +190,9 @@ struct SleekOpticalArtwork: View {
         ZStack {
             Circle().fill(metal).frame(width: 119, height: 119)
             Circle().fill(face).frame(width: 111, height: 111)
-            Circle().strokeBorder(OrbitPalette.accent(scheme).opacity(0.26), lineWidth: 1).frame(width: 103, height: 103)
+            Circle().strokeBorder(theme.accent(for: scheme).opacity(0.26), lineWidth: 1).frame(width: 103, height: 103)
             ForEach(0..<9) { tick in
-                Capsule().fill(OrbitPalette.accent(scheme).opacity(tick.isMultiple(of: 2) ? 0.8 : 0.32))
+                Capsule().fill(theme.accent(for: scheme).opacity(tick.isMultiple(of: 2) ? 0.8 : 0.32))
                     .frame(width: 2, height: tick.isMultiple(of: 2) ? 9 : 5)
                     .offset(y: -42)
                     .rotationEffect(.degrees(-120 + Double(tick) * 30))
@@ -205,7 +201,7 @@ struct SleekOpticalArtwork: View {
                 .offset(y: -15).rotationEffect(.degrees(37))
             Circle().fill(metal).frame(width: 11, height: 11)
             Image(systemName: "bolt.fill").font(.system(size: 12))
-                .foregroundStyle(OrbitPalette.accent(scheme)).offset(y: 27)
+                .foregroundStyle(theme.accent(for: scheme)).offset(y: 27)
         }.shadow(color: .black.opacity(0.22), radius: 8, x: 0, y: 5)
     }
 
@@ -238,8 +234,8 @@ struct SleekOpticalArtwork: View {
                     RoundedRectangle(cornerRadius: 10).fill(metal).frame(width: 132, height: 38)
                     RoundedRectangle(cornerRadius: 8).fill(face).frame(width: 126, height: 32).padding(.trailing, 3)
                     HStack(spacing: 5) {
-                        Capsule().fill(OrbitPalette.accent(scheme).opacity(0.36)).frame(width: 28, height: 3)
-                        Circle().fill(OrbitPalette.accent(scheme)).frame(width: 4, height: 4)
+                        Capsule().fill(theme.accent(for: scheme).opacity(0.36)).frame(width: 28, height: 3)
+                        Circle().fill(theme.accent(for: scheme)).frame(width: 4, height: 4)
                     }.padding(.trailing, 13)
                 }.offset(x: CGFloat(index - 1) * 5)
             }
@@ -252,9 +248,9 @@ struct SleekOpticalArtwork: View {
             RoundedRectangle(cornerRadius: 24).fill(metal)
             RoundedRectangle(cornerRadius: 21).fill(LinearGradient(colors: [OrbitPalette.sidebar(scheme), OrbitPalette.canvas(scheme)], startPoint: .topLeading, endPoint: .bottomTrailing)).padding(4)
             RoundedRectangle(cornerRadius: 21).strokeBorder(Color.white.opacity(0.26), lineWidth: 1).padding(4)
-            Circle().fill(RadialGradient(colors: [OrbitPalette.accent(scheme).opacity(0.20), .clear], center: .center, startRadius: 3, endRadius: 64))
+            Circle().fill(RadialGradient(colors: [theme.accent(for: scheme).opacity(0.20), .clear], center: .center, startRadius: 3, endRadius: 64))
             Image(systemName: theme.orbitSymbol).font(.system(size: 48, weight: .light))
-                .foregroundStyle(LinearGradient(colors: [OrbitPalette.accent(scheme), OrbitPalette.accent(scheme).opacity(0.65)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .foregroundStyle(LinearGradient(colors: [theme.accent(for: scheme), theme.accent(for: scheme).opacity(0.65)], startPoint: .topLeading, endPoint: .bottomTrailing))
         }.frame(width: 108, height: 108).rotationEffect(.degrees(-6))
             .shadow(color: .black.opacity(0.24), radius: 9, x: 0, y: 6)
     }
@@ -321,7 +317,7 @@ struct SleekScanHero: View {
                 OrbitGlassSurface(radius: 30, material: true)
                 RoundedRectangle(cornerRadius: 30)
                     .fill(RadialGradient(colors: [
-                        OrbitPalette.accent(scheme).opacity(hovered ? 0.19 : 0.10), .clear
+                        theme.accent(for: scheme).opacity(hovered ? 0.24 : 0.14), .clear
                     ], center: .trailing, startRadius: 12, endRadius: 340))
             }
         }

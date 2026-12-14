@@ -84,10 +84,42 @@ func draw(_ node: XMLElement, context: CGContext, inherited: [String: String] = 
     default: throw IconError.invalidSVG
     }
 }
+func renderCrivo(_ root: XMLElement, context: CGContext, space: CGColorSpace) throws {
+    let groups = try root.nodes(forXPath: "./*[local-name()='g']")
+    guard let group = groups.first as? XMLElement,
+          let transform = attribute(group, "transform") else { throw IconError.invalidSVG }
+    let values = try tokens(transform, pattern: "[0-9.]+").compactMap(Double.init)
+    guard values.count == 3, values.allSatisfy({ $0.isFinite }), values[2] > 0 else { throw IconError.invalidSVG }
+    let masks = try group.nodes(forXPath: ".//*[local-name()='mask']")
+    let gradients = try group.nodes(forXPath: ".//*[local-name()='linearGradient']")
+    guard let mask = masks.first as? XMLElement,
+          let gradientNode = gradients.first as? XMLElement,
+          let strokeGroup = (try mask.nodes(forXPath: "./*[local-name()='g']")).first as? XMLElement,
+          let width = Double(attribute(strokeGroup, "stroke-width") ?? ""), width > 0,
+          attribute(strokeGroup, "stroke-linecap") == "round",
+          attribute(strokeGroup, "stroke-linejoin") == "round",
+          let strokeNode = (try strokeGroup.nodes(forXPath: "./*[local-name()='path']")).first as? XMLElement,
+          let fillNode = (try mask.nodes(forXPath: "./*[local-name()='path']")).first as? XMLElement,
+          let strokeD = attribute(strokeNode, "d"),
+          let fillD = attribute(fillNode, "d") else { throw IconError.invalidSVG }
+    let stops = try gradientNode.nodes(forXPath: "./*[local-name()='stop']").compactMap { $0 as? XMLElement }
+    guard stops.count == 2, let first = attribute(stops[0], "stop-color"),
+          let last = attribute(stops[1], "stop-color"),
+          let gradient = CGGradient(colorsSpace: space, colors: [try color(first), try color(last)] as CFArray, locations: [0, 1])
+    else { throw IconError.invalidSVG }
+    context.scaleBy(x: 10.24, y: 10.24)
+    context.translateBy(x: CGFloat(values[0]), y: CGFloat(values[1]))
+    context.scaleBy(x: CGFloat(values[2]), y: CGFloat(values[2]))
+    let stroke = try geometry(strokeD).copy(strokingWithWidth: CGFloat(width), lineCap: .round, lineJoin: .round, miterLimit: 10)
+    context.addPath(stroke)
+    context.addPath(try geometry(fillD))
+    context.clip()
+    context.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 100, y: 100), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+}
 let args = CommandLine.arguments
 guard args.count == 3 else { throw IconError.invalidOutput }
 let document = try XMLDocument(contentsOf: URL(fileURLWithPath: args[1]), options: .nodeLoadExternalEntitiesNever)
-guard let root = document.rootElement(), attribute(root, "viewBox") == "0 0 1024 1024",
+guard let root = document.rootElement(), ["0 0 1024 1024", "0 0 100 100"].contains(attribute(root, "viewBox") ?? ""),
       let space = CGColorSpace(name: CGColorSpace.sRGB),
       let context = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 4096,
                               space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
@@ -97,7 +129,11 @@ context.translateBy(x: 0, y: 1024)
 context.scaleBy(x: 1, y: -1)
 context.setAllowsAntialiasing(true)
 context.setShouldAntialias(true)
-try draw(root, context: context)
+if attribute(root, "viewBox") == "0 0 100 100" {
+    try renderCrivo(root, context: context, space: space)
+} else {
+    try draw(root, context: context)
+}
 guard let image = context.makeImage(),
       let destination = CGImageDestinationCreateWithURL(URL(fileURLWithPath: args[2]) as CFURL, UTType.png.identifier as CFString, 1, nil)
 else { throw IconError.invalidOutput }

@@ -167,22 +167,30 @@ public enum SidebarSection: String, CaseIterable, Identifiable {
     }
 }
 
+extension SidebarSection {
+    var navigationTitle: String { self == .main ? SidebarItem.smartScan.title : title }
+    var navigationTheme: ModuleTheme {
+        switch self {
+        case .main: .smartScan
+        case .cleanup: .cleanup
+        case .protection: .protection
+        case .performance: .performance
+        case .applications: .applications
+        case .files: .files
+        }
+    }
+}
+
 public struct SidebarView: View {
     @Binding var selection: SidebarItem?
     @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Sections the user has collapsed. Native `.sidebar` Sections only reveal
-    /// a collapse chevron on hover and don't fold on a title click, so we render
-    /// our own header rows with an always-visible chevron that fold on tap.
-    @State private var collapsedSections: Set<SidebarSection> = []
+    @State private var lastTool: [SidebarSection: SidebarItem] = [:]
 
-    public init(selection: Binding<SidebarItem?>) {
-        self._selection = selection
-    }
+    public init(selection: Binding<SidebarItem?>) { self._selection = selection }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 9) {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10) {
                 SleekBrandMark().frame(width: 43, height: 43)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("ORBIT").font(.system(size: 10, weight: .semibold)).tracking(2.4)
@@ -190,112 +198,101 @@ public struct SidebarView: View {
                     Text("Sleek").font(.system(size: 25, weight: .semibold))
                 }
                 Spacer(minLength: 0)
-            }.padding(.horizontal, 12).padding(.vertical, 14)
-                .accessibilityElement(children: .combine)
-            List(selection: $selection) {
-                ForEach(SidebarSection.allCases) { section in
-                    if section == .main {
-                        ForEach(section.items) { item in
-                            sidebarRow(item)
+            }
+            .padding(.horizontal, 13).padding(.vertical, 18)
+            .accessibilityElement(children: .combine)
+            ScrollView {
+                VStack(spacing: 5) {
+                    ForEach(SidebarSection.allCases) { section in
+                        let active = selection != .settings && selection?.section == section
+                        Button {
+                            if !active { selection = lastTool[section] ?? section.items.first }
+                        } label: {
+                            SleekNavigationLabel(title: section.navigationTitle,
+                                symbol: section.navigationTheme.orbitSymbol,
+                                accent: section.navigationTheme.accent(for: scheme), active: active)
                         }
-                    } else {
-                        sectionHeader(section)
-                        if !collapsedSections.contains(section) {
-                            ForEach(section.items) { item in
-                                sidebarRow(item)
-                            }
-                        }
+                        .buttonStyle(SleekNavigationButtonStyle())
+                        .accessibilityAddTraits(active ? .isSelected : [])
                     }
                 }
+                .padding(.horizontal, 10)
             }
-            .listStyle(.sidebar)
-            .scrollContentBackground(.hidden)
-            Rectangle().fill(OrbitPalette.edge(scheme)).frame(height: 1).padding(.horizontal, 12)
-
-            settingsFooter
+            .scrollBounceBehavior(.basedOnSize)
+            Rectangle().fill(OrbitPalette.edge(scheme)).frame(height: 1).padding(.horizontal, 15)
+            Button { selection = .settings } label: {
+                SleekNavigationLabel(title: SidebarItem.settings.title, symbol: "gearshape",
+                    accent: OrbitPalette.accent(scheme), active: selection == .settings)
+            }
+            .buttonStyle(SleekNavigationButtonStyle())
+            .accessibilityAddTraits(selection == .settings ? .isSelected : [])
+            .padding(.horizontal, 10).padding(.top, 8)
+            Text("v\(SelfUpdateController.shared.installedVersion)")
+                .font(.system(size: 10, design: .monospaced)).foregroundStyle(.tertiary)
+                .padding(.horizontal, 23).padding(.vertical, 12)
         }
-        .frame(
-            minWidth: AppLanguage.current.resolved == .de ? 250 : 208,
-            idealWidth: AppLanguage.current.resolved == .de ? 270 : 230
-        )
+        .frame(minWidth: 198, idealWidth: 220, maxHeight: .infinity, alignment: .topLeading)
         .background(OrbitGlassSurface(radius: 22, material: true))
         .padding(8)
+        .onChange(of: selection, initial: true) { _, item in
+            if let item, item != .settings, item.isSleekAvailable { lastTool[item.section] = item }
+        }
     }
+}
 
-    /// A collapsible section header: always-visible leading chevron + title;
-    /// the whole row folds/unfolds the section on tap. Not selectable (it isn't
-    /// a module), so clicking it never changes the detail pane.
-    private func sectionHeader(_ section: SidebarSection) -> some View {
-        let isCollapsed = collapsedSections.contains(section)
-        return HStack(spacing: 6) {
-            Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(.secondary)
-                .frame(width: 14)
-            Text(section.title.uppercased())
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.secondary)
-            Spacer()
-        }
-        .padding(.top, 6)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            withAnimation(reduceMotion ? nil : OrbitMotion.selection) {
-                if isCollapsed { collapsedSections.remove(section) }
-                else { collapsedSections.insert(section) }
-            }
-        }
-        .selectionDisabled()
-        .listRowSeparator(.hidden)
-    }
+private struct SleekNavigationLabel: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let title: String
+    let symbol: String
+    let accent: Color
+    let active: Bool
 
-    /// Pinned footer: opens the in-app Settings page. Replaced the old
-    /// Menu Bar Widget toggle row; that toggle now lives inside Settings.
-    private var settingsFooter: some View {
-        Button {
-            selection = .settings
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 13))
-                    .foregroundStyle(selection == .settings ? Color.accentColor : Color.secondary)
-                Text(L10n.tr("设置", "Settings", "Настройки"))
-                    .font(.system(size: 13, weight: .medium))
-                Spacer()
-                // Version lives here (not in the title bar); kept in sync
-                // with VERSION by CI via check-version-sync.sh.
-                Text("v\(SelfUpdateController.shared.installedVersion)")
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundStyle(.tertiary)
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(OrbitCardButtonStyle(radius: 12))
-        .background {
-            if selection == .settings { OrbitGlassSurface(radius: 12, selected: true) }
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .accessibilityLabel(L10n.tr("设置", "Settings", "Настройки"))
-    }
-
-    private func sidebarRow(_ item: SidebarItem) -> some View {
-        HStack(spacing: 8) {
-            Capsule().fill(OrbitPalette.accent(scheme)).frame(width: 3, height: 17)
-                .opacity(selection == item ? 1 : 0)
-            OrbitModuleIcon(symbol: item.icon, size: 29)
-            Text(item.title).font(.system(size: 14, weight: selection == item || item == .smartScan ? .semibold : .regular))
+    var body: some View {
+        HStack(spacing: 10) {
+            RoundedRectangle(cornerRadius: 2).fill(accent)
+                .frame(width: 3, height: 22).opacity(active ? 1 : 0)
+            ZStack {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(LinearGradient(colors: [accent.opacity(0.25), accent.opacity(0.08)],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                Image(systemName: symbol).font(.system(size: 17, weight: .medium)).foregroundStyle(accent)
+            }.frame(width: 34, height: 34)
+            Text(title).font(.system(size: 14, weight: active ? .semibold : .medium))
+                .foregroundStyle(.primary).lineLimit(2)
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 4)
-        .contentShape(Rectangle())
-        .modifier(OrbitHoverFeedback(radius: 10, pressed: false))
-        .listRowBackground(Group {
-            if selection == item { OrbitGlassSurface(radius: 12, selected: true) }
-            else { Color.clear }
-        })
-        .tag(item)
+        .padding(.horizontal, 8).frame(minHeight: 49)
+        .background {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(LinearGradient(colors: [accent.opacity(0.20), accent.opacity(0.055)],
+                                     startPoint: .leading, endPoint: .trailing))
+                .opacity(active ? 1 : 0)
+        }
+        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(accent.opacity(active ? 0.40 : 0), lineWidth: 1) }
+        .contentShape(RoundedRectangle(cornerRadius: 12))
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: active)
+    }
+}
+
+// No scaling or row expansion: stable text and hit targets.
+struct SleekNavigationButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.modifier(SleekNavigationHover(pressed: configuration.isPressed))
+    }
+}
+private struct SleekNavigationHover: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var enabled
+    @State private var hovered = false
+    let pressed: Bool
+    func body(content: Content) -> some View {
+        content.overlay {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.primary.opacity(enabled ? (pressed ? 0.10 : hovered ? 0.055 : 0) : 0))
+                .allowsHitTesting(false).accessibilityHidden(true)
+        }
+        .onHover { hovered = $0 }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.13), value: hovered)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.09), value: pressed)
     }
 }

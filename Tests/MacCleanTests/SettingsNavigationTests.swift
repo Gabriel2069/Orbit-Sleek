@@ -30,6 +30,14 @@ final class SettingsNavigationTests: XCTestCase {
         XCTAssertTrue(SidebarSection.files.items.contains(.shredder))
     }
 
+    func testCompactDomainsCoverEveryAvailableToolExactlyOnce() {
+        let tools = SidebarSection.allCases.flatMap(\.items)
+        XCTAssertEqual(SidebarSection.allCases.count, 6)
+        XCTAssertEqual(Set(tools), Set(SidebarItem.allCases.filter { $0.isSleekAvailable && $0 != .settings }))
+        XCTAssertEqual(tools.count, Set(tools).count)
+        XCTAssertTrue(SidebarSection.allCases.allSatisfy { !$0.items.isEmpty })
+    }
+
     private func settingsPageSource() throws -> String {
         let sourceURL = URL(filePath: #filePath)
             .deletingLastPathComponent()

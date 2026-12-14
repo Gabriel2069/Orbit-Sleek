@@ -43,6 +43,12 @@ struct ContentView: View {
                         .ignoresSafeArea()
                 }
 
+                VStack(spacing: 8) {
+                    if let current = appState.selectedSidebarItem, current != .settings, current.section != .main {
+                        SleekDomainToolbar(selection: $state.selectedSidebarItem, section: current.section)
+                            .id(current.section)
+                    }
+                    ZStack {
                 // Keep every visited module view alive across tab switches:
                 // show the selected one, hide (don't tear down) the rest.
                 ForEach(SidebarItem.allCases, id: \.self) { item in
@@ -53,12 +59,13 @@ struct ContentView: View {
                         moduleView(for: item)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .opacity(isSelected ? 1 : 0)
-                            .offset(y: reduceMotion || isSelected ? 0 : 7)
                             .allowsHitTesting(isSelected)
                             .accessibilityHidden(!isSelected)
                             .zIndex(isSelected ? 1 : 0)
-                            .animation(reduceMotion ? nil : OrbitMotion.page, value: isSelected)
+                            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: isSelected)
                             .environment(\.moduleIsSelected, isSelected)
+                            .environment(\.sleekDomainTheme, item.theme)
+                            .tint(item.theme.accent(for: scheme))
                     }
                 }
 
@@ -67,6 +74,9 @@ struct ContentView: View {
                         .foregroundStyle(.secondary)
                 }
 
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
                 // Centered title, drawn as plain content in the title bar
                 // region. Not a ToolbarItem: macOS 26 wraps toolbar items in
                 // a Liquid Glass capsule we don't want, and the unified

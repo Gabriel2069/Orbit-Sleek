@@ -4,6 +4,7 @@ import SwiftUI
 /// live metric simulation; the icon labels the module, not a finding.
 struct SleekModuleEmblem: View {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.sleekDomainTheme) private var domain
     let symbol: String
     var body: some View {
         ZStack {
@@ -17,11 +18,11 @@ struct SleekModuleEmblem: View {
                 .fill(LinearGradient(colors: [OrbitPalette.sidebar(scheme), OrbitPalette.canvas(scheme)], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .padding(1.5)
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(RadialGradient(colors: [OrbitPalette.accent(scheme).opacity(0.20), .clear], center: .topLeading, startRadius: 0, endRadius: 36))
+                .fill(RadialGradient(colors: [domain.accent(for: scheme).opacity(0.20), .clear], center: .topLeading, startRadius: 0, endRadius: 36))
                 .padding(1.5)
             Image(systemName: symbol)
                 .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(LinearGradient(colors: [OrbitPalette.accent(scheme), OrbitPalette.accent(scheme).opacity(0.75)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .foregroundStyle(LinearGradient(colors: [domain.accent(for: scheme), domain.accent(for: scheme).opacity(0.75)], startPoint: .topLeading, endPoint: .bottomTrailing))
         }
         .frame(width: 42, height: 42)
         .accessibilityHidden(true)

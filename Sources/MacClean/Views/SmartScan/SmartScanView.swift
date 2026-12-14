@@ -155,6 +155,7 @@ struct SmartScanView: View {
             .padding(20)
             .frame(maxWidth: .infinity, minHeight: 158, alignment: .topLeading)
             .background(OrbitGlassSurface(radius: 23))
+            .environment(\.sleekDomainTheme, target.theme)
         }
         .buttonStyle(OrbitCardButtonStyle(radius: 23))
     }

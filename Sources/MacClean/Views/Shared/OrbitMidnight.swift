@@ -1,6 +1,16 @@
 // Canonical Orbit Click 1.5.2 components. MIT attribution in docs/ORBIT-MIDNIGHT-REFERENCE-LICENSE.txt.
 import SwiftUI
 
+private struct SleekDomainThemeKey: EnvironmentKey {
+    static let defaultValue: ModuleTheme = .smartScan
+}
+extension EnvironmentValues {
+    var sleekDomainTheme: ModuleTheme {
+        get { self[SleekDomainThemeKey.self] }
+        set { self[SleekDomainThemeKey.self] = newValue }
+    }
+}
+
 // Orbit Midnight · native SwiftUI, macOS 14+. Glass is confined to the visible settings window.
 struct OrbitWindowBackdrop: View {
     @Environment(\.colorScheme) private var scheme
@@ -21,6 +31,7 @@ struct OrbitWindowBackdrop: View {
 
 struct OrbitGlassSurface: View {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.sleekDomainTheme) private var domain
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     var radius: CGFloat = 18
     var material = false
@@ -35,7 +46,7 @@ struct OrbitGlassSurface: View {
                 shape.fill(OrbitPalette.panel(scheme))
             }
             shape.fill(LinearGradient(colors: [
-                OrbitPalette.accent(scheme).opacity(selected ? 0.21 : (material ? 0.10 : 0.035)),
+                domain.accent(for: scheme).opacity(selected ? 0.21 : (material ? 0.10 : 0.035)),
                 OrbitPalette.canvas(scheme).opacity(material ? 0.58 : 0.13)
             ], startPoint: .topLeading, endPoint: .bottomTrailing))
             if material || selected {
@@ -47,10 +58,10 @@ struct OrbitGlassSurface: View {
                                    startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
             }
             shape.strokeBorder(LinearGradient(stops: [
-                .init(color: selected ? OrbitPalette.accent(scheme).opacity(0.88) : OrbitPalette.edge(scheme).opacity(0.95), location: 0),
+                .init(color: selected ? domain.accent(for: scheme).opacity(0.88) : OrbitPalette.edge(scheme).opacity(0.95), location: 0),
                 .init(color: OrbitPalette.edge(scheme).opacity(0.42), location: 0.46),
                 .init(color: OrbitPalette.edge(scheme).opacity(0.22), location: 0.70),
-                .init(color: OrbitPalette.accent(scheme).opacity(selected ? 0.38 : 0.19), location: 1)
+                .init(color: domain.accent(for: scheme).opacity(selected ? 0.38 : 0.19), location: 1)
             ], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
         }
         .shadow(color: Color.black.opacity(material && scheme == .dark ? 0.20 : 0), radius: material ? 9 : 0, x: 0, y: 4)
@@ -95,6 +106,7 @@ struct OrbitPanel<Content: View>: View {
 
 struct OrbitModuleIcon: View {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.sleekDomainTheme) private var domain
     let symbol: String
     let size: CGFloat
     var body: some View {
@@ -108,7 +120,7 @@ struct OrbitModuleIcon: View {
             }
             Image(systemName: symbol)
                 .font(.system(size: size * 0.47, weight: .medium))
-                .foregroundStyle(LinearGradient(colors: [OrbitPalette.accent(scheme), OrbitPalette.accent(scheme).opacity(0.72)],
+                .foregroundStyle(LinearGradient(colors: [domain.accent(for: scheme), domain.accent(for: scheme).opacity(0.72)],
                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
                 .shadow(color: Color.black.opacity(size >= 44 && scheme == .dark ? 0.35 : 0), radius: 1, x: 0, y: 1)
         }
@@ -119,6 +131,7 @@ struct OrbitModuleIcon: View {
 
 struct OrbitActionStyle: ButtonStyle {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.sleekDomainTheme) private var domain
     let prominent: Bool
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -128,7 +141,7 @@ struct OrbitActionStyle: ButtonStyle {
             .padding(.vertical, 12)
             .background {
                 if prominent {
-                    Capsule().fill(LinearGradient(colors: [OrbitPalette.accent(scheme), OrbitPalette.accent(scheme).opacity(0.77)], startPoint: .top, endPoint: .bottom))
+                    Capsule().fill(LinearGradient(colors: [domain.accent(for: scheme), domain.accent(for: scheme).opacity(0.77)], startPoint: .top, endPoint: .bottom))
                 } else {
                     Capsule().fill(OrbitPalette.panel(scheme))
                 }
@@ -148,6 +161,7 @@ enum OrbitMotion {
 
 struct OrbitHoverFeedback: ViewModifier {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.sleekDomainTheme) private var domain
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var enabled
     @State private var hovered = false
@@ -162,13 +176,13 @@ struct OrbitHoverFeedback: ViewModifier {
             .overlay {
                 shape.fill(LinearGradient(colors: [
                     Color.white.opacity(active ? (strong ? 0.17 : 0.09) : 0),
-                    OrbitPalette.accent(scheme).opacity(active ? 0.035 : 0)
+                    domain.accent(for: scheme).opacity(active ? 0.035 : 0)
                 ], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
             .overlay {
-                shape.strokeBorder(OrbitPalette.accent(scheme).opacity(active ? (strong ? 0.75 : 0.46) : 0), lineWidth: 1)
+                shape.strokeBorder(domain.accent(for: scheme).opacity(active ? (strong ? 0.75 : 0.46) : 0), lineWidth: 1)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -190,17 +204,18 @@ struct OrbitCardButtonStyle: ButtonStyle {
 
 struct OrbitDeviceHalo: View {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.sleekDomainTheme) private var domain
     var body: some View {
         ZStack {
-            Ellipse().fill(RadialGradient(colors: [OrbitPalette.accent(scheme).opacity(0.26), .clear], center: .center, startRadius: 8, endRadius: 112))
+            Ellipse().fill(RadialGradient(colors: [domain.accent(for: scheme).opacity(0.26), .clear], center: .center, startRadius: 8, endRadius: 112))
             Ellipse().fill(Color.black.opacity(scheme == .dark ? 0.25 : 0.09))
                 .frame(width: 88, height: 22)
                 .blur(radius: 8)
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 .padding(.bottom, 8)
-            Ellipse().strokeBorder(OrbitPalette.accent(scheme).opacity(0.24), lineWidth: 1)
+            Ellipse().strokeBorder(domain.accent(for: scheme).opacity(0.24), lineWidth: 1)
                 .rotationEffect(.degrees(-23))
-            Ellipse().strokeBorder(OrbitPalette.accent(scheme).opacity(0.13), lineWidth: 1)
+            Ellipse().strokeBorder(domain.accent(for: scheme).opacity(0.13), lineWidth: 1)
                 .padding(8).rotationEffect(.degrees(25))
         }
         .accessibilityHidden(true)

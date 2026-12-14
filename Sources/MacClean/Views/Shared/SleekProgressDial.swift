@@ -4,6 +4,7 @@ import SwiftUI
 /// Nil means unavailable and never masquerades as a zero reading.
 struct SleekProgressDial: View {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.sleekDomainTheme) private var domain
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let fraction: Double?
     var size: CGFloat = 172
@@ -16,7 +17,7 @@ struct SleekProgressDial: View {
         value.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "N/A"
     }
     var body: some View {
-        let accent = OrbitPalette.accent(scheme)
+        let accent = domain.accent(for: scheme)
         ZStack {
             Circle().fill(RadialGradient(colors: [
                 accent.opacity(0.15), OrbitPalette.panel(scheme)
