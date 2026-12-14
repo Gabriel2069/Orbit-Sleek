@@ -113,7 +113,7 @@ struct SmartScanView: View {
 
     private var idleView: some View {
         FitOrScroll {
-            VStack(spacing: 18) {
+            VStack(spacing: 22) {
                 Spacer(minLength: 18)
                 SleekScanHero(
                     title: L10n.tr("智能扫描", "Smart Scan", "Умное сканирование"),
@@ -123,40 +123,52 @@ struct SmartScanView: View {
                     action: startScan
                 )
                 HStack(spacing: 12) {
-                    overviewTile(symbol: "trash.circle", title: L10n.tr("清理", "Cleanup", "Очистка"))
-                    overviewTile(symbol: "gauge.with.dots.needle.67percent", title: L10n.tr("加速", "Speed", "Ускорение"))
-                    overviewTile(symbol: "doc.richtext", title: L10n.tr("文件", "Files", "Файлы"))
+                    overviewTile(symbol: "trash.circle", title: L10n.tr("清理", "Cleanup", "Очистка"), detail: L10n.tr("系统垃圾与残留文件", "Junk and leftover files", "Мусор и остаточные файлы"))
+                    overviewTile(symbol: "gauge.with.dots.needle.67percent", title: L10n.tr("加速", "Speed", "Ускорение"), detail: L10n.tr("优化与系统维护", "Optimization and maintenance", "Оптимизация и обслуживание"))
+                    overviewTile(symbol: "doc.richtext", title: L10n.tr("文件", "Files", "Файлы"), detail: L10n.tr("大文件与旧文件", "Large and old files", "Большие и старые файлы"))
                 }
-                .frame(maxWidth: 660)
+                .frame(maxWidth: 860)
                 Spacer(minLength: 18)
             }
             .padding(.horizontal, 24)
         }
     }
 
-    private func overviewTile(symbol: String, title: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            OrbitModuleIcon(symbol: symbol, size: 34)
-            Text(title).font(.system(size: 13, weight: .semibold))
+    private func overviewTile(symbol: String, title: String, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            OrbitModuleIcon(symbol: symbol, size: 44)
+            Text(title).font(.system(size: 16, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(detail).font(.system(size: 13)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(13)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(OrbitGlassSurface(radius: 15))
+        .padding(17)
+        .frame(maxWidth: .infinity, minHeight: 126, alignment: .topLeading)
+        .background(OrbitGlassSurface(radius: 19))
     }
 
     // MARK: - Scanning (redesigned)
 
     private func scanningView(phase: String, progress: Double, filesFound: Int, sizeFound: UInt64) -> some View {
         VStack(spacing: 0) {
-            // Top stats bar
-            HStack(spacing: 24) {
-                statBadge(label: L10n.tr("进度"), value: "\(Int(progress * 100))%")
-                statBadge(label: L10n.tr("已发现文件", "Files Found", "Найдено файлов"), value: filesFound.formatted())
-                statBadge(label: L10n.tr("大小", "Size", "Размер"), value: FileSizeFormatter.format(sizeFound))
+            HStack(alignment: .center, spacing: 20) {
+                SleekProgressDial(fraction: progress, size: 126)
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(phase)
+                        .font(.system(size: 20, weight: .semibold))
+                        .lineLimit(2)
+                        .contentTransition(.interpolate)
+                        .animation(orbitReduceMotion ? nil : OrbitMotion.page, value: phase)
+                    HStack(spacing: 10) {
+                        statBadge(label: L10n.tr("已发现文件", "Files Found", "Найдено файлов"), value: filesFound.formatted())
+                        statBadge(label: L10n.tr("大小", "Size", "Размер"), value: FileSizeFormatter.format(sizeFound))
+                    }
+                }
             }
-            .padding(.horizontal, 30)
-            .padding(.top, 16)
+            .padding(18)
+            .background(OrbitGlassSurface(radius: 24, material: true))
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
             .padding(.bottom, 12)
 
             // Progress bar
@@ -164,15 +176,15 @@ struct SmartScanView: View {
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 3)
                         .fill(.primary.opacity(0.12))
-                        .frame(height: 6)
+                        .frame(height: 8)
 
-                    RoundedRectangle(cornerRadius: 3)
+                    RoundedRectangle(cornerRadius: 4)
                         .fill(LinearGradient(colors: [OrbitPalette.accent(orbitScheme).opacity(0.65), OrbitPalette.accent(orbitScheme)], startPoint: .leading, endPoint: .trailing))
-                        .frame(width: geo.size.width * min(max(progress, 0), 1), height: 6)
+                        .frame(width: geo.size.width * min(max(progress, 0), 1), height: 8)
                         .animation(orbitReduceMotion ? nil : OrbitMotion.page, value: progress)
                 }
             }
-            .frame(height: 6)
+            .frame(height: 8)
             .padding(.horizontal, 30)
             .padding(.bottom, 16)
 
@@ -233,7 +245,7 @@ struct SmartScanView: View {
 
             // Module name
             Text(module.name)
-                .font(.system(size: 13, weight: isActive ? .semibold : .regular))
+                .font(.system(size: 14, weight: isActive ? .semibold : .regular))
                 .foregroundStyle(isActive ? Color.primary : Color.primary.opacity(completed ? 0.7 : 0.3))
 
             Spacer()
@@ -264,20 +276,24 @@ struct SmartScanView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background {
-            if isActive { OrbitGlassSurface(radius: 10, selected: true) }
+            if isActive { OrbitGlassSurface(radius: 12, selected: true) }
         }
+        .animation(orbitReduceMotion ? nil : OrbitMotion.page, value: isActive)
+        .animation(orbitReduceMotion ? nil : OrbitMotion.hover, value: completed)
     }
 
     private func statBadge(label: String, value: String) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .font(.system(size: 23, weight: .semibold, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.70)
                 .foregroundStyle(.primary)
                 .contentTransition(.numericText())
                 .animation(orbitReduceMotion ? nil : OrbitMotion.hover, value: value)
             Text(label)
-                .font(.system(size: 10, weight: .medium))
-                .foregroundStyle(.primary.opacity(0.5))
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.secondary)
                 .textCase(.uppercase)
         }
         .padding(.vertical, 10)
@@ -385,9 +401,7 @@ struct SmartScanView: View {
     private var emptyView: some View {
         VStack(spacing: 20) {
             Spacer()
-            Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 52))
-                .foregroundStyle(.primary.opacity(0.9))
+            SleekOutcomeEmblem(symbol: "checkmark.seal.fill", tint: .green)
             Text(L10n.tr("你的 Mac 很干净！", "Your Mac is clean!", "Ваш Mac чист!"))
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(.primary)
@@ -431,9 +445,10 @@ struct SmartScanView: View {
     private func doneContent(summary: CleanSummary, breakdown: [SmartScanCleanup.RecentlyCleanedRow]) -> some View {
         VStack(spacing: 20) {
             Spacer()
-            Image(systemName: summary.wasCancelled ? "pause.circle.fill" : (summary.errorCount > 0 ? "exclamationmark.triangle.fill" : "checkmark.circle.fill"))
-                .font(.system(size: 52))
-                .foregroundStyle(summary.errorCount > 0 || summary.wasCancelled ? Color.orange : Color.primary)
+            SleekOutcomeEmblem(
+                symbol: summary.wasCancelled ? "pause.circle.fill" : (summary.errorCount > 0 ? "exclamationmark.triangle.fill" : "checkmark.circle.fill"),
+                tint: summary.errorCount > 0 || summary.wasCancelled ? .orange : .green
+            )
             Text(summary.wasCancelled
                  ? L10n.tr("清理已停止", "Cleanup stopped", "Очистка остановлена")
                  : (summary.errorCount > 0

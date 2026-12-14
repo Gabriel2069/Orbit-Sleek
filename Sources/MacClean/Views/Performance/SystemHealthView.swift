@@ -22,9 +22,9 @@ struct SystemHealthView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 12) {
-                    OrbitModuleIcon(symbol: "waveform.path.ecg", size: 44)
+                    OrbitModuleIcon(symbol: "waveform.path.ecg", size: 52)
                     VStack(alignment: .leading) {
-                        Text(L10n.tr("系统状态", "System Health", "Состояние системы")).font(.title2.bold())
+                        Text(L10n.tr("系统状态", "System Health", "Состояние системы")).font(.system(size: 27, weight: .semibold))
                         if let sampledAt {
                             Text(sampledAt.formatted(date: .omitted, time: .standard))
                                 .font(.caption).foregroundStyle(.secondary)
@@ -35,10 +35,11 @@ struct SystemHealthView: View {
                     Button { request &+= 1 } label: {
                         Label(L10n.tr("刷新", "Refresh", "Обновить"), systemImage: "arrow.clockwise")
                     }
+                    .buttonStyle(OrbitActionStyle(prominent: true))
                     .disabled(busy)
                 }
                 if let s = snapshot {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 126), spacing: 10)], spacing: 10) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 145), spacing: 12)], spacing: 12) {
                         metricCard(label: "CPU", symbol: "cpu", fraction: s.cpuUsage)
                         metricCard(label: "GPU", symbol: "gpu", fraction: s.gpuUsage)
                         metricCard(label: L10n.tr("内存", "Memory", "Память"), symbol: "memorychip",
@@ -86,21 +87,19 @@ struct SystemHealthView: View {
     }
 
     private func metricCard(label: String, symbol: String, fraction: Double?) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                OrbitModuleIcon(symbol: symbol, size: 28)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                OrbitModuleIcon(symbol: symbol, size: 34)
+                Text(label).font(.system(size: 14, weight: .semibold))
+                    .lineLimit(1)
                 Spacer(minLength: 0)
-                Text(percent(fraction)).font(.system(size: 18, weight: .semibold)).monospacedDigit()
             }
-            Text(label).font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary)
-            if let fraction, fraction.isFinite, (0...1).contains(fraction) {
-                ProgressView(value: fraction).progressViewStyle(.linear)
-                    .accessibilityHidden(true)
-            }
+            SleekProgressDial(fraction: fraction, size: 108)
+                .frame(maxWidth: .infinity)
         }
-        .padding(11)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(OrbitGlassSurface(radius: 15))
+        .background(OrbitGlassSurface(radius: 19))
     }
     private func row(_ label: String, _ value: String) -> some View {
         GridRow {

@@ -58,6 +58,7 @@ extension ModuleTheme {
 struct SleekOpticalArtwork: View {
     @Environment(\.colorScheme) private var scheme
     let theme: ModuleTheme
+    var magnification: CGFloat = 1
 
     private var metal: LinearGradient {
         LinearGradient(stops: [
@@ -82,6 +83,8 @@ struct SleekOpticalArtwork: View {
             }
         }
         .frame(width: 206, height: 154)
+        .scaleEffect(magnification)
+        .frame(width: 206 * magnification, height: 154 * magnification)
         .accessibilityHidden(true)
         .allowsHitTesting(false)
     }
@@ -239,32 +242,78 @@ private struct TrapezoidStand: Shape {
     }
 }
 struct SleekScanHero: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.moduleIsSelected) private var visible
+    @State private var hovered = false
+    @State private var revealed = false
     let title: String
     let subtitle: String
     let theme: ModuleTheme
     let actionTitle: String
     let action: () -> Void
+
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 16) {
+            HStack(alignment: .center, spacing: 26) {
                 copy
-                Spacer(minLength: 0)
-                SleekOpticalArtwork(theme: theme)
+                artwork(scale: 1.60)
             }
-            VStack(alignment: .leading, spacing: 10) {
-                SleekOpticalArtwork(theme: theme).frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 20) {
+                artwork(scale: 1.35).frame(maxWidth: .infinity)
                 copy
             }
-        }.padding(22).frame(maxWidth: 660, alignment: .leading)
-            .background(OrbitGlassSurface(radius: 25, material: true))
+        }
+        .padding(30)
+        .frame(maxWidth: 860, alignment: .leading)
+        .background {
+            ZStack {
+                OrbitGlassSurface(radius: 30, material: true)
+                RoundedRectangle(cornerRadius: 30)
+                    .fill(RadialGradient(colors: [
+                        OrbitPalette.accent(scheme).opacity(hovered ? 0.19 : 0.10), .clear
+                    ], center: .trailing, startRadius: 12, endRadius: 340))
+            }
+        }
+        .onHover { hovered = $0 }
+        .animation(reduceMotion ? nil : OrbitMotion.hover, value: hovered)
+        .task(id: visible) {
+            revealed = false
+            guard visible else { return }
+            await Task.yield()
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .spring(response: 0.62, dampingFraction: 0.80)) {
+                revealed = true
+            }
+        }
     }
+
+    private func artwork(scale: CGFloat) -> some View {
+        SleekOpticalArtwork(theme: theme, magnification: scale)
+            .scaleEffect(reduceMotion ? 1 : (hovered ? 1.035 : (revealed ? 1 : 0.94)))
+            .rotationEffect(.degrees(reduceMotion ? 0 : (hovered ? 1.5 : (revealed ? 0 : -4))))
+            .offset(y: reduceMotion ? 0 : (hovered ? -5 : (revealed ? 0 : 10)))
+            .opacity(reduceMotion || revealed ? 1 : 0.55)
+            .animation(reduceMotion ? nil : .spring(response: 0.40, dampingFraction: 0.82), value: hovered)
+    }
+
     private var copy: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            OrbitModuleIcon(symbol: theme.orbitSymbol, size: 38)
-            Text(title).font(.system(size: 28, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-            Text(subtitle).font(.system(size: 13)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            Button(action: action) { Label(actionTitle, systemImage: "magnifyingglass") }
-                .buttonStyle(OrbitActionStyle(prominent: true))
-        }.frame(minWidth: 205, maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 15) {
+            OrbitModuleIcon(symbol: theme.orbitSymbol, size: 48)
+            Text(title)
+                .font(.system(size: 36, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(subtitle)
+                .font(.system(size: 15))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: action) {
+                Label(actionTitle, systemImage: "magnifyingglass")
+                    .padding(.horizontal, 8)
+            }
+            .buttonStyle(OrbitActionStyle(prominent: true))
+            .padding(.top, 5)
+        }
+        .frame(minWidth: 215, maxWidth: .infinity, alignment: .leading)
     }
 }

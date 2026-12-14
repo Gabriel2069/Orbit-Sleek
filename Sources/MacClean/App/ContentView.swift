@@ -53,6 +53,7 @@ struct ContentView: View {
                         moduleView(for: item)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                             .opacity(isSelected ? 1 : 0)
+                            .offset(y: reduceMotion || isSelected ? 0 : 7)
                             .allowsHitTesting(isSelected)
                             .accessibilityHidden(!isSelected)
                             .zIndex(isSelected ? 1 : 0)

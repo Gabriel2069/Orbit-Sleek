@@ -73,8 +73,8 @@ struct OrbitPanel<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                OrbitModuleIcon(symbol: symbol, size: 33)
-                Text(title).font(.headline)
+                OrbitModuleIcon(symbol: symbol, size: 38)
+                Text(title).font(.system(size: 17, weight: .semibold))
                 Spacer()
             }
             Rectangle()
@@ -83,13 +83,13 @@ struct OrbitPanel<Content: View>: View {
                 .frame(height: 1)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 17) { content }
-                .font(.system(size: 13))
+                .font(.system(size: 14))
                 .toggleStyle(.switch)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(17)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(OrbitGlassSurface(radius: 19))
+        .background(OrbitGlassSurface(radius: 21))
     }
 }
 
@@ -122,10 +122,10 @@ struct OrbitActionStyle: ButtonStyle {
     let prominent: Bool
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 12, weight: .semibold))
+            .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(prominent ? (scheme == .dark ? Color(red: 0.045, green: 0.08, blue: 0.14) : .white) : Color.primary)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
             .background {
                 if prominent {
                     Capsule().fill(LinearGradient(colors: [OrbitPalette.accent(scheme), OrbitPalette.accent(scheme).opacity(0.77)], startPoint: .top, endPoint: .bottom))
@@ -172,7 +172,7 @@ struct OrbitHoverFeedback: ViewModifier {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
-            .scaleEffect(reduceMotion ? 1 : (pressed ? 0.985 : 1))
+            .scaleEffect(reduceMotion ? 1 : (pressed ? 0.978 : 1))
             .opacity(pressed && enabled ? 0.86 : 1)
             .contentShape(shape)
             .onHover { inside in hovered = inside }

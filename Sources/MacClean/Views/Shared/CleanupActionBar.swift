@@ -31,7 +31,7 @@ struct CleanupActionBar: View {
 
     private var selectionSummary: some View {
         Text(CleanupStrings.selectionSummary(selected: selectedCount, total: totalCount))
-            .font(.system(size: 12, weight: .medium))
+            .font(.system(size: 14, weight: .medium))
             .foregroundStyle(.secondary)
     }
 
@@ -58,12 +58,12 @@ private struct CleanupButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14, weight: .semibold))
+            .font(.system(size: 16, weight: .semibold))
             .foregroundStyle(.white)
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
             .padding(.horizontal, 20)
-            .frame(minHeight: 44)
+            .frame(minHeight: 49)
             .background(gradient, in: Capsule())
             .overlay(Capsule().strokeBorder(Color.white.opacity(0.25), lineWidth: 1).allowsHitTesting(false))
             .modifier(OrbitHoverFeedback(radius: 24, pressed: configuration.isPressed, strong: true))

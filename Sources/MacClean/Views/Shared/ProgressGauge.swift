@@ -18,28 +18,10 @@ public struct ProgressGauge: View {
 
     public var body: some View {
         VStack(spacing: 16) {
-            ZStack {
-                Circle()
-                    .stroke(Color.secondary.opacity(0.15), lineWidth: 8)
-
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(
-                        OrbitPalette.accent(scheme),
-                        style: StrokeStyle(lineWidth: 8, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
-                    .animation(reduceMotion ? nil : OrbitMotion.page, value: progress)
-
-                VStack(spacing: 2) {
-                    Text("\(Int(progress * 100))%")
-                        .font(.system(size: 28, weight: .semibold, design: .rounded))
-                    Text(label)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .frame(width: 120, height: 120)
+            SleekProgressDial(fraction: progress, size: 164)
+            Text(label)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(.secondary)
 
             if let detail {
                 Text(detail)
@@ -51,6 +33,7 @@ public struct ProgressGauge: View {
 }
 
 public struct SizeDisplay: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let size: UInt64
     let label: String
 
@@ -64,7 +47,10 @@ public struct SizeDisplay: View {
         VStack(spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(parts.value)
-                    .font(.system(size: 48, weight: .bold, design: .rounded))
+                    .font(.system(size: 52, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .animation(reduceMotion ? nil : OrbitMotion.page, value: parts.value)
                 Text(parts.unit)
                     .font(.system(size: 20, weight: .medium))
                     .foregroundStyle(.secondary)

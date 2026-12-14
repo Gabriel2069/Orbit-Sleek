@@ -183,11 +183,11 @@ public struct SidebarView: View {
     public var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 9) {
-                SleekBrandMark().frame(width: 34, height: 34)
+                SleekBrandMark().frame(width: 43, height: 43)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("ORBIT").font(.system(size: 10, weight: .semibold)).tracking(2.4)
                         .foregroundStyle(OrbitPalette.accent(scheme))
-                    Text("Sleek").font(.system(size: 21, weight: .semibold))
+                    Text("Sleek").font(.system(size: 25, weight: .semibold))
                 }
                 Spacer(minLength: 0)
             }.padding(.horizontal, 12).padding(.vertical, 14)
@@ -215,8 +215,8 @@ public struct SidebarView: View {
             settingsFooter
         }
         .frame(
-            minWidth: AppLanguage.current.resolved == .de ? 250 : 190,
-            idealWidth: AppLanguage.current.resolved == .de ? 260 : 212
+            minWidth: AppLanguage.current.resolved == .de ? 250 : 208,
+            idealWidth: AppLanguage.current.resolved == .de ? 270 : 230
         )
         .background(OrbitGlassSurface(radius: 22, material: true))
         .padding(8)
@@ -285,11 +285,11 @@ public struct SidebarView: View {
         HStack(spacing: 8) {
             Capsule().fill(OrbitPalette.accent(scheme)).frame(width: 3, height: 17)
                 .opacity(selection == item ? 1 : 0)
-            OrbitModuleIcon(symbol: item.icon, size: 25)
-            Text(item.title).font(.system(size: 13, weight: selection == item || item == .smartScan ? .semibold : .regular))
+            OrbitModuleIcon(symbol: item.icon, size: 29)
+            Text(item.title).font(.system(size: 14, weight: selection == item || item == .smartScan ? .semibold : .regular))
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, 4)
         .contentShape(Rectangle())
         .modifier(OrbitHoverFeedback(radius: 10, pressed: false))
         .listRowBackground(Group {

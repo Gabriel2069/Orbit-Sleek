@@ -91,33 +91,19 @@ public struct ScanProgressRing: View {
 
     public var body: some View {
         VStack(spacing: 20) {
-            ZStack {
-                Circle()
-                    .stroke(.primary.opacity(0.12), lineWidth: 7)
-
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(OrbitPalette.accent(scheme), style: StrokeStyle(lineWidth: 7, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(reduceMotion ? nil : OrbitMotion.page, value: progress)
-
-                Text("\(Int(progress * 100))%")
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
-                    .foregroundStyle(.primary)
-            }
-            .frame(width: 110, height: 110)
+            SleekProgressDial(fraction: progress, size: 184)
 
             VStack(spacing: 6) {
                 Text(phase)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.system(size: 19, weight: .semibold))
                     .foregroundStyle(.primary)
                     .contentTransition(.interpolate)
                     .animation(reduceMotion ? nil : OrbitMotion.hover, value: phase)
 
                 if let detail {
                     Text(detail)
-                        .font(.system(size: 13))
-                        .foregroundStyle(.primary.opacity(0.6))
+                        .font(.system(size: 15))
+                        .foregroundStyle(.secondary)
                 }
             }
         }

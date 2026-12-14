@@ -39,10 +39,10 @@ struct SpaceLensView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            OrbitModuleIcon(symbol: "chart.pie", size: 44)
+            OrbitModuleIcon(symbol: "chart.pie", size: 50)
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.tr("空间透视", "Space Lens", "Карта диска"))
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.system(size: 28, weight: .semibold))
                     .foregroundStyle(.primary)
                 HStack(spacing: 6) {
                     Text(L10n.tr("可视化磁盘空间使用情况", "Visualize disk space usage", "Визуализация использования дискового пространства"))
@@ -60,10 +60,7 @@ struct SpaceLensView: View {
             Spacer()
             if !isScanning {
                 Button(L10n.tr("扫描", "Scan", "Сканировать")) { startScan() }
-                    .buttonStyle(SuperEllipseButtonStyle(
-                        gradient: ModuleTheme.files.buttonGradient,
-                        size: CGSize(width: 90, height: 34)
-                    ))
+                    .buttonStyle(OrbitActionStyle(prominent: true))
             }
         }
         .padding(17)
@@ -149,9 +146,7 @@ struct SpaceLensView: View {
         } else {
             Spacer()
             VStack(spacing: 14) {
-                Image(systemName: "chart.pie")
-                    .font(.system(size: 44))
-                    .foregroundStyle(.primary.opacity(0.4))
+                SleekOpticalArtwork(theme: .files, magnification: 1.50)
                 Text(L10n.tr("点击“扫描”以可视化磁盘使用情况", "Click Scan to visualize disk usage", "Нажмите «Сканировать», чтобы увидеть распределение места на диске"))
                     .font(.system(size: 14))
                     .foregroundStyle(.primary.opacity(0.55))
@@ -196,8 +191,9 @@ struct SpaceLensView: View {
         let cat = item.node.fileTypeCategory
         let cellColor = color(for: cat)
 
-        return RoundedRectangle(cornerRadius: 4)
-            .fill(cellColor.opacity(0.7))
+        return RoundedRectangle(cornerRadius: 7)
+            .fill(LinearGradient(colors: [cellColor.opacity(0.78), cellColor.opacity(0.30)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(cellColor.opacity(0.85), lineWidth: 1) }
             .frame(width: max(item.rect.width - 2, 0), height: max(item.rect.height - 2, 0))
             .overlay {
                 if item.rect.width > 60 && item.rect.height > 30 {
@@ -213,6 +209,7 @@ struct SpaceLensView: View {
                     .padding(4)
                 }
             }
+            .modifier(OrbitHoverFeedback(radius: 7, pressed: false))
             .position(x: item.rect.midX, y: item.rect.midY)
             .onTapGesture {
                 if item.node.isDirectory {
